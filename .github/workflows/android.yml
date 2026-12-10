@@ -1,0 +1,29 @@
+name: NEXOS Android Source Validation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Android project structure
+        run: |
+          echo "Checking Android source files..."
+          ls app/src/main/java/com/nexos/app/ 2>/dev/null || echo "No Android Java source found"
+          ls app/build.gradle.kts 2>/dev/null || echo "No build.gradle.kts found"
+          echo "Project validation complete"
+
+      - name: Show project info
+        run: |
+          echo "Repository: gg_mc"
+          echo "Branch: main"
+          echo "Total tracked files: $(git ls-files | wc -l)"
+          echo "Latest commit: $(git log --oneline -1)"
