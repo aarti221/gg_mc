@@ -1,0 +1,3307 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEXOS (com.nexos.app) — Android Gaming Space & In-Game Overlay</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-abyss: #061329;
+      --bg-deep: #07182F;
+      --bg-card: #0B1F3D;
+      --blue-core: #087CFF;
+      --blue-electric: #00A5FF;
+      --cyan-glow: #00D8FF;
+      --violet-accent: #725BFF;
+      --glass-border: rgba(0, 216, 255, 0.25);
+      --glass-specular: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 25%, #0B1F3D 0%, #030914 68%, #01040A 100%);
+      color: #F0F7FF;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Flagship Android Phone Hardware Chassis */
+    .android-chassis {
+      position: relative;
+      background: linear-gradient(145deg, #1b283d 0%, #091220 45%, #162236 100%);
+      border: 2.5px solid rgba(148, 197, 255, 0.28);
+      box-shadow:
+        0 35px 90px rgba(0, 0, 0, 0.88),
+        0 0 50px rgba(8, 124, 255, 0.18),
+        inset 0 0 0 2px #02060D;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), height 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.45s ease;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .android-chassis.portrait {
+      width: min(390px, 95vw);
+      height: min(844px, 93vh);
+      border-radius: 44px;
+    }
+
+    .android-chassis.landscape {
+      width: min(844px, 96vw);
+      height: min(390px, 88vh);
+      border-radius: 38px;
+    }
+
+    /* Liquid Glass Surfaces */
+    .liquid-glass {
+      background: linear-gradient(155deg, rgba(14, 42, 82, 0.78) 0%, rgba(7, 24, 47, 0.84) 55%, rgba(6, 19, 41, 0.90) 100%);
+      backdrop-filter: blur(22px) saturate(155%);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 18px 42px rgba(2, 8, 22, 0.75),
+        inset 0 1px 0 var(--glass-specular),
+        inset 0 0 22px rgba(0, 165, 255, 0.06);
+    }
+
+    .liquid-glass-card {
+      background: linear-gradient(160deg, rgba(13, 38, 76, 0.68) 0%, rgba(8, 25, 52, 0.76) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 216, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .liquid-glass-pill {
+      background: rgba(7, 24, 47, 0.80);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 216, 255, 0.28);
+      box-shadow: 0 10px 28px rgba(2, 8, 22, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Electric Cyan / Neon FPS Badge */
+    .cyan-fps-badge {
+      font-family: 'JetBrains Mono', monospace;
+      color: #00F0FF;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      text-shadow: 0 0 14px rgba(0, 216, 255, 0.65), 0 2px 6px rgba(2, 8, 22, 0.95);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tool Grid Tiles */
+    .nexos-tile-inactive {
+      background: rgba(11, 31, 61, 0.66);
+      color: #9EC5E8;
+      border: 1px solid rgba(0, 216, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .nexos-tile-inactive:hover {
+      background: rgba(16, 44, 86, 0.80);
+      border-color: rgba(0, 216, 255, 0.35);
+      color: #F0F7FF;
+    }
+    .nexos-tile-inactive:active {
+      transform: scale(0.95);
+    }
+
+    .nexos-tile-active {
+      background: linear-gradient(145deg, #087CFF 0%, #00A5FF 65%, #00D8FF 100%);
+      color: #041022;
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      box-shadow: 0 6px 18px rgba(0, 165, 255, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.52);
+      transition: transform 0.12s ease;
+    }
+    .nexos-tile-active:active {
+      transform: scale(0.95);
+    }
+
+    /* Tablet-Style Resizable Liquid Glass Floating Window */
+    .tablet-liquid-window {
+      background: linear-gradient(165deg, rgba(10, 29, 58, 0.88) 0%, rgba(6, 19, 41, 0.94) 100%);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border: 1px solid rgba(0, 216, 255, 0.34);
+      border-radius: 22px;
+      box-shadow:
+        0 22px 54px rgba(2, 8, 22, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 0 22px rgba(8, 124, 255, 0.16);
+    }
+
+    /* Crisp White Bottom Corner Resize Brackets */
+    .corner-bracket-bl {
+      position: absolute;
+      bottom: -1px;
+      left: -1px;
+      width: 18px;
+      height: 18px;
+      border-bottom: 3px solid #FFFFFF;
+      border-left: 3px solid #FFFFFF;
+      border-bottom-left-radius: 16px;
+      cursor: nesw-resize;
+      z-index: 25;
+      filter: drop-shadow(0 0 6px rgba(0, 216, 255, 0.7));
+    }
+    .corner-bracket-br {
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      width: 18px;
+      height: 18px;
+      border-bottom: 3px solid #FFFFFF;
+      border-right: 3px solid #FFFFFF;
+      border-bottom-right-radius: 16px;
+      cursor: nwse-resize;
+      z-index: 25;
+      filter: drop-shadow(0 0 6px rgba(0, 216, 255, 0.7));
+    }
+
+    /* Animations */
+    @keyframes turbineSpin {
+      0% { transform: rotate(0deg) scale(0.75); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: rotate(540deg) scale(1.08); opacity: 1; }
+    }
+    .turbine-spin-anim {
+      animation: turbineSpin 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes launchToastSlide {
+      0% { transform: translate(-50%, -140%) scale(0.92); opacity: 0; }
+      16% { transform: translate(-50%, 0%) scale(1); opacity: 1; }
+      84% { transform: translate(-50%, 0%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -140%) scale(0.94); opacity: 0; }
+    }
+    .launch-toast-anim {
+      animation: launchToastSlide 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes bulletTickerRun {
+      0% { transform: translateX(105%); opacity: 0.96; }
+      8% { opacity: 1; }
+      92% { opacity: 1; }
+      100% { transform: translateX(-115%); opacity: 0; }
+    }
+    .bullet-alert-banner {
+      animation: bulletTickerRun 6.4s linear forwards;
+    }
+
+    @keyframes cubeAssembly {
+      0% { transform: scale(0.72) translateY(14px); opacity: 0; }
+      60% { transform: scale(1.03) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0px); opacity: 1; }
+    }
+    .cube-assembly-anim {
+      animation: cubeAssembly 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes shutterFlash {
+      0% { opacity: 0.85; }
+      100% { opacity: 0; }
+    }
+    .shutter-active {
+      animation: shutterFlash 0.28s ease-out forwards;
+    }
+
+    .arena-vivid-hdr {
+      filter: contrast(1.15) saturate(1.28) brightness(1.04);
+    }
+
+    ::-webkit-scrollbar {
+      width: 3px;
+      height: 3px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 216, 255, 0.28);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================= -->
+  <!-- SUBTLE TOP-RIGHT STUDIO PILL (OUTSIDE PHONE CHASSIS)                    -->
+  <!-- ======================================================================= -->
+  <div class="fixed top-2.5 right-3 z-[140] flex items-center gap-1 p-1 rounded-full liquid-glass-pill text-[10px] font-mono">
+    <button id="studioOrientationBtn" class="px-2.5 py-1 rounded-full text-sky-200 hover:text-white hover:bg-white/10 transition" title="Toggle Portrait / Landscape">
+      ↻ Rotate
+    </button>
+    <button id="studioReplayBootBtn" class="px-2.5 py-1 rounded-full text-[#00D8FF] hover:bg-[#087CFF]/25 transition" title="Replay NEXOS App Launch Animation">
+      ⚡ Boot FX
+    </button>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- AUTHENTIC FLAGSHIP ANDROID PHONE CHASSIS                                -->
+  <!-- ======================================================================= -->
+  <div id="androidPhoneChassis" class="android-chassis portrait">
+
+    <!-- ===================================================================== -->
+    <!-- A. REALISTIC ANDROID OS STATUS BAR + CAMERA PUNCH-HOLE                -->
+    <!-- ===================================================================== -->
+    <header
+      id="androidStatusBar"
+      class="relative z-[90] h-8 px-5 flex items-center justify-between text-[11px] font-semibold text-sky-100 shrink-0 select-none bg-[#040C1B]/65 backdrop-blur-md"
+    >
+      <!-- Left: Live System Clock + Notification Icons -->
+      <div class="flex items-center gap-2">
+        <span id="androidClockText" class="font-mono font-bold tracking-tight text-white">13:54</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-[#00D8FF] shadow-[0_0_6px_#00D8FF]" title="NEXOS Engine Active"></span>
+        <span id="statusDndBadge" class="hidden text-[9px] font-mono px-1 rounded bg-[#725BFF]/35 text-violet-200">DND</span>
+      </div>
+
+      <!-- Center: Flagship Camera Punch-Hole -->
+      <div
+        aria-hidden="true"
+        class="w-3.5 h-3.5 rounded-full bg-[#02050A] border border-slate-700/80 shadow-[inset_0_0_4px_rgba(0,216,255,0.35)] flex items-center justify-center"
+      >
+        <span class="w-1.5 h-1.5 rounded-full bg-[#0A2540]"></span>
+      </div>
+
+      <!-- Right: 5G / Wi-Fi / Battery % -->
+      <div class="flex items-center gap-1.5 font-mono text-[10px]">
+        <span id="statusNetLabel" class="text-[#00D8FF] font-bold">5G</span>
+        <!-- Wi-Fi icon -->
+        <svg class="w-3.5 h-3.5 text-sky-100" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.9-2.3l1.4 1.4C9.4 16.4 10.6 16 12 16s2.6.4 3.5 1.1l1.4-1.4C15.6 14.6 13.9 14 12 14s-3.6.6-4.9 1.7zm-2.8-2.8l1.4 1.4C7.3 13 9.5 12 12 12s4.7 1 6.3 2.3l1.4-1.4C17.7 11.1 15 10 12 10s-5.7 1.1-7.7 2.9z"/>
+        </svg>
+        <!-- Battery Pill -->
+        <div class="flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/10 border border-white/15">
+          <span id="statusBatteryText" class="text-[9px] font-bold text-white">--%</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- B. VIEWPORT CONTAINER INSIDE PHONE SCREEN                             -->
+    <!-- ===================================================================== -->
+    <div id="phoneViewportBody" class="relative flex-1 w-full overflow-hidden bg-[#061329]">
+
+      <!-- ------------------------------------------------------------------- -->
+      <!-- SCREEN 0: ANDROID LAUNCHER HOME SCREEN (TAP NEXOS SQUIRCLE ICON)    -->
+      <!-- ------------------------------------------------------------------- -->
+      <section
+        id="androidHomeScreen"
+        aria-label="Android Home Screen"
+        class="hidden absolute inset-0 z-[75] bg-gradient-to-b from-[#071936] via-[#0B254D] to-[#051024] p-5 flex flex-col justify-between"
+      >
+        <!-- Ambient Wallpaper Glow -->
+        <div class="absolute inset-0 pointer-events-none overflow-hidden">
+          <div class="absolute top-12 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-[#087CFF]/25 blur-3xl"></div>
+          <div class="absolute bottom-20 right-4 w-48 h-48 rounded-full bg-[#725BFF]/20 blur-3xl"></div>
+        </div>
+
+        <!-- At-a-Glance Android Widget -->
+        <div class="relative z-10 pt-3 space-y-1">
+          <div id="launcherDateText" class="text-xs font-medium text-sky-200/80">Thu, Dec 10</div>
+          <div class="text-2xl font-extrabold text-white tracking-tight">Android 15 • NEXOS Ready</div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full liquid-glass-pill text-[10px] font-mono text-[#00D8FF] mt-1">
+            <span>Tap NEXOS icon below to launch</span>
+          </div>
+        </div>
+
+        <!-- App Icon Grid -->
+        <div class="relative z-10 grid grid-cols-4 gap-y-5 gap-x-3 my-auto">
+          <!-- NEXOS Flagship Squircle App Icon -->
+          <button
+            id="launchNexosAppIconBtn"
+            class="flex flex-col items-center gap-1.5 group active:scale-90 transition"
+          >
+            <div class="w-14 h-14 rounded-[18px] bg-gradient-to-br from-[#087CFF] via-[#00A5FF] to-[#00D8FF] p-[2px] shadow-[0_10px_24px_rgba(0,165,255,0.45)] group-hover:scale-105 transition">
+              <div class="w-full h-full rounded-[16px] bg-[#061329] flex items-center justify-center">
+                <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
+                  <polygon points="32,8 52,20 52,44 32,56 12,44 12,20" stroke="#00D8FF" stroke-width="2.6" fill="rgba(8,124,255,0.24)" />
+                  <path d="M22 40V24L36 38V24" stroke="#F0F7FF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="43" cy="32" r="3" fill="#725BFF" />
+                </svg>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold text-white tracking-tight">NEXOS</span>
+          </button>
+
+          <!-- Installed Game Shortcuts on Launcher -->
+          <button data-launcher-direct-game="vector-arena" class="flex flex-col items-center gap-1.5 active:scale-90 transition">
+            <div class="w-14 h-14 rounded-[18px] liquid-glass-card flex items-center justify-center border border-[#00D8FF]/30">
+              <span class="w-5 h-5 rounded-sm rotate-45 bg-[#00D8FF] shadow-[0_0_12px_#00D8FF]"></span>
+            </div>
+            <span class="text-[11px] font-medium text-sky-100 truncate w-16 text-center">Vector Arena</span>
+          </button>
+
+          <button data-launcher-direct-game="cyber-drift" class="flex flex-col items-center gap-1.5 active:scale-90 transition">
+            <div class="w-14 h-14 rounded-[18px] liquid-glass-card flex items-center justify-center border border-[#087CFF]/40">
+              <span class="w-5 h-5 rounded-full bg-[#087CFF] shadow-[0_0_12px_#087CFF]"></span>
+            </div>
+            <span class="text-[11px] font-medium text-sky-100 truncate w-16 text-center">Cyber Drift</span>
+          </button>
+
+          <button data-launcher-direct-game="mech-strike" class="flex flex-col items-center gap-1.5 active:scale-90 transition">
+            <div class="w-14 h-14 rounded-[18px] liquid-glass-card flex items-center justify-center border border-[#725BFF]/40">
+              <span class="w-5 h-5 rounded-md bg-[#725BFF] shadow-[0_0_12px_#725BFF]"></span>
+            </div>
+            <span class="text-[11px] font-medium text-sky-100 truncate w-16 text-center">Mech Strike</span>
+          </button>
+        </div>
+
+        <!-- Android Dock Bar -->
+        <div class="relative z-10 p-2.5 rounded-3xl liquid-glass-pill flex items-center justify-around">
+          <button id="dockPhoneToastBtn" class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 text-base">📞</button>
+          <button id="dockMsgToastBtn" class="w-11 h-11 rounded-2xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 text-base">💬</button>
+          <button id="dockNexosBtn" class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#087CFF] to-[#00D8FF] flex items-center justify-center text-[#041022] font-black text-sm shadow-lg">N</button>
+          <button id="dockSettingsToastBtn" class="w-11 h-11 rounded-2xl bg-slate-500/20 border border-slate-400/30 flex items-center justify-center text-slate-200 text-base">⚙️</button>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------------- -->
+      <!-- SCREEN 1: APP LAUNCH ANIMATION (OLED LIQUID-GLASS CUBE ASSEMBLY)    -->
+      <!-- ------------------------------------------------------------------- -->
+      <div
+        id="appBootOverlay"
+        class="hidden absolute inset-0 z-[85] bg-[#040B18] flex flex-col items-center justify-center p-6 text-center transition-opacity duration-300"
+      >
+        <div class="cube-assembly-anim flex flex-col items-center space-y-5">
+          <!-- 3D Isometric Cyan/Blue Cube + Diamond Platform -->
+          <div class="relative w-36 h-36 flex items-center justify-center">
+            <div class="absolute inset-2 rounded-full bg-[#087CFF]/25 blur-2xl animate-pulse"></div>
+            <svg class="w-32 h-32 drop-shadow-[0_0_26px_rgba(0,216,255,0.55)]" viewBox="0 0 160 160" fill="none">
+              <!-- Diamond Base Platform -->
+              <polygon points="80,104 142,126 80,148 18,126" fill="rgba(8,124,255,0.16)" stroke="#00D8FF" stroke-width="1.6" />
+              <polygon points="80,112 124,126 80,140 36,126" fill="rgba(0,216,255,0.12)" stroke="#725BFF" stroke-width="1.2" />
+              <!-- Isometric Glass Cube -->
+              <polygon points="80,22 120,45 120,91 80,114 40,91 40,45" fill="rgba(0,165,255,0.22)" stroke="#00D8FF" stroke-width="2.2" />
+              <polyline points="40,45 80,68 120,45" stroke="#E0F7FF" stroke-width="1.8" />
+              <line x1="80" y1="68" x2="80" y2="114" stroke="#E0F7FF" stroke-width="1.8" />
+              <!-- Core Energy Node -->
+              <circle cx="80" cy="68" r="5" fill="#00F0FF" />
+            </svg>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex items-center justify-center gap-2">
+              <span class="font-black tracking-[0.30em] text-2xl text-white">NEXOS</span>
+              <span class="font-mono text-[9px] px-2 py-0.5 rounded-full bg-[#087CFF]/25 border border-[#00D8FF]/40 text-[#00D8FF]">
+                GAMES
+              </span>
+            </div>
+            <p id="bootStatusLabel" class="font-mono text-[10px] text-sky-300/80 tracking-widest uppercase">
+              ASSEMBLING LIQUID GLASS CORE...
+            </p>
+          </div>
+
+          <div class="w-44 h-1 rounded-full bg-[#0B1F3D] overflow-hidden border border-[#00D8FF]/25">
+            <div id="bootBarFill" class="h-full w-1/4 bg-gradient-to-r from-[#087CFF] via-[#00A5FF] to-[#00D8FF] transition-all duration-300"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ------------------------------------------------------------------- -->
+      <!-- SCREEN 2: GAME LAUNCH TURBINE SEQUENCE (LANDSCAPE TRANSITION)       -->
+      <!-- ------------------------------------------------------------------- -->
+      <div
+        id="gameLaunchTurbineOverlay"
+        class="hidden absolute inset-0 z-[84] bg-[#030A17]/95 backdrop-blur-xl flex flex-col items-center justify-center p-5 text-center pointer-events-none transition-opacity duration-300"
+      >
+        <div class="flex flex-col items-center space-y-2.5">
+          <!-- 3-Blade Electric-Cyan Turbine Emblem -->
+          <div class="relative w-20 h-20 flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full border border-[#00D8FF]/45 shadow-[0_0_28px_rgba(0,216,255,0.45)]"></div>
+            <svg id="turbineRotorSvg" class="w-14 h-14 text-[#00D8FF]" viewBox="0 0 64 64" fill="currentColor">
+              <circle cx="32" cy="32" r="5.5" fill="#FFFFFF" />
+              <path d="M32 6C37 14 39 21 35 27L29 27C25 21 27 14 32 6Z" />
+              <path d="M54.5 45C45 45 38 43 35 37L38 32C44 31 50 36 54.5 45Z" />
+              <path d="M9.5 45C14 36 20 31 26 32L29 37C26 43 19 45 9.5 45Z" />
+            </svg>
+          </div>
+
+          <div class="font-mono text-[10px] tracking-[0.28em] text-[#00D8FF] uppercase">
+            NEXOS TURBO LOCK-IN
+          </div>
+          <div id="turbineGameName" class="text-xl font-black text-white tracking-tight">Vector Arena</div>
+          <div id="turbineProfileMeta" class="font-mono text-[11px] text-sky-200/85">
+            Balanced • 120 Hz • Session Started
+          </div>
+        </div>
+      </div>
+
+      <!-- ------------------------------------------------------------------- -->
+      <!-- SCREEN 3: PORTRAIT NEXOS GAME HUB                                   -->
+      <!-- ------------------------------------------------------------------- -->
+      <section
+        id="nexosPortraitHub"
+        aria-label="NEXOS Game Hub"
+        class="absolute inset-0 z-[50] bg-gradient-to-b from-[#061329] via-[#07182F] to-[#061329] flex flex-col justify-between p-4 overflow-y-auto"
+      >
+        <!-- Ambient Radial Glows -->
+        <div class="absolute inset-0 pointer-events-none overflow-hidden">
+          <div class="absolute -top-16 -left-16 w-60 h-60 rounded-full bg-[#087CFF]/20 blur-3xl"></div>
+          <div class="absolute bottom-12 right-0 w-56 h-56 rounded-full bg-[#725BFF]/14 blur-3xl"></div>
+        </div>
+
+        <!-- Top Controls: Hamburger Menu + Horizontal Game Icon Strip -->
+        <div class="relative z-10 space-y-3">
+          <div class="flex items-center justify-between">
+            <button
+              id="openAndroidDrawerBtn"
+              aria-label="Open NEXOS Navigation Drawer"
+              class="w-9 h-9 rounded-xl liquid-glass-card flex items-center justify-center text-sky-100 hover:border-[#00D8FF] transition"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h11" />
+              </svg>
+            </button>
+
+            <div class="flex items-center gap-1.5">
+              <span class="font-mono text-[10px] px-2.5 py-1 rounded-full liquid-glass-card text-[#00D8FF] font-bold">
+                NEXOS SPACE
+              </span>
+              <button
+                id="hubDiagnosticsQuickBtn"
+                title="Open Device Diagnostics"
+                class="w-9 h-9 rounded-xl liquid-glass-card flex items-center justify-center text-sky-200 hover:border-[#00D8FF] text-xs"
+              >
+                🩺
+              </button>
+            </div>
+          </div>
+
+          <!-- Horizontal Game Icon Strip -->
+          <div id="hubGameStrip" class="flex items-center gap-2.5 overflow-x-auto py-1"></div>
+        </div>
+
+        <!-- Selected Game Hero Title + Interactive 3D Isometric Liquid-Glass Cube -->
+        <div class="relative z-10 flex-1 flex flex-col justify-between my-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span id="hubGenreTag" class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-[#087CFF]/25 border border-[#00D8FF]/35 text-[#00D8FF]">
+                  Tactical Shooter
+                </span>
+                <span id="hubProfileTag" class="px-2 py-0.5 rounded-full text-[9px] font-mono bg-[#725BFF]/20 border border-[#725BFF]/40 text-violet-200">
+                  Balanced
+                </span>
+              </div>
+              <h1 id="hubHeroGameTitle" class="text-[28px] font-black tracking-tight text-white leading-tight mt-1.5">
+                Vector Arena
+              </h1>
+              <p id="hubHeroPlayTime" class="text-xs font-mono text-sky-200/75 mt-0.5">
+                Played 31 h 52 min
+              </p>
+            </div>
+
+            <button
+              id="hubHeroMoreMenuBtn"
+              aria-label="Game Options"
+              class="w-9 h-9 rounded-full liquid-glass-card flex items-center justify-center text-sky-100 hover:border-[#00D8FF] shrink-0"
+            >
+              ⋮
+            </button>
+          </div>
+
+          <!-- Interactive 3D Tilting Liquid-Glass Isometric Cube Centerpiece -->
+          <div
+            id="interactiveCubeStage"
+            class="my-auto py-2 flex items-center justify-center cursor-grab active:cursor-grabbing"
+          >
+            <div
+              id="tiltingCubeWrapper"
+              class="relative w-52 h-52 flex items-center justify-center transition-transform duration-150 ease-out"
+            >
+              <div class="absolute inset-4 rounded-full bg-gradient-to-tr from-[#087CFF]/30 via-[#00D8FF]/18 to-[#725BFF]/22 blur-2xl"></div>
+              <svg class="w-full h-full drop-shadow-[0_18px_32px_rgba(8,124,255,0.38)]" viewBox="0 0 240 240" fill="none">
+                <defs>
+                  <linearGradient id="cubeEdgeCyan" x1="20" y1="20" x2="220" y2="220" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#00F0FF" stop-opacity="0.95" />
+                    <stop offset="55%" stop-color="#087CFF" stop-opacity="0.65" />
+                    <stop offset="100%" stop-color="#725BFF" stop-opacity="0.75" />
+                  </linearGradient>
+                  <linearGradient id="cubeFaceGlass" x1="40" y1="30" x2="200" y2="210" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#00A5FF" stop-opacity="0.24" />
+                    <stop offset="100%" stop-color="#061329" stop-opacity="0.06" />
+                  </linearGradient>
+                </defs>
+                <!-- Outer Isometric Cube -->
+                <polygon points="120,20 204,68 204,164 120,212 36,164 36,68" fill="url(#cubeFaceGlass)" stroke="url(#cubeEdgeCyan)" stroke-width="2" />
+                <polyline points="36,68 120,116 204,68" stroke="url(#cubeEdgeCyan)" stroke-width="1.6" />
+                <line x1="120" y1="116" x2="120" y2="212" stroke="url(#cubeEdgeCyan)" stroke-width="1.6" />
+                <!-- Inner Nested Cube -->
+                <polygon points="120,50 176,82 176,146 120,178 64,146 64,82" fill="rgba(0,216,255,0.08)" stroke="#00D8FF" stroke-width="1.4" stroke-opacity="0.85" />
+                <polyline points="64,82 120,114 176,82" stroke="#00D8FF" stroke-width="1.3" stroke-opacity="0.8" />
+                <line x1="120" y1="114" x2="120" y2="178" stroke="#00D8FF" stroke-width="1.3" stroke-opacity="0.8" />
+                <!-- Center Core -->
+                <circle cx="120" cy="115" r="5.5" fill="#00F0FF" />
+                <circle cx="120" cy="115" r="13" stroke="#00D8FF" stroke-opacity="0.45" stroke-width="1.2" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Compact Real Telemetry Strip (Only Real / Explicit Unavailable) -->
+          <div id="hubRealTelemetryRow" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Bottom Action Bar: "Performance settings" + Wide Electric-Blue "Launch" Button -->
+        <div class="relative z-10 flex items-center gap-2.5 pt-2">
+          <button
+            id="openPerfActivityBtn"
+            class="px-3.5 py-3 rounded-2xl liquid-glass-card hover:border-[#00D8FF] flex items-center gap-2 text-left transition shrink-0"
+          >
+            <span class="w-7 h-7 rounded-xl bg-[#087CFF]/25 border border-[#00D8FF]/35 flex items-center justify-center text-[#00D8FF]">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" d="M12 13l3.5-3.5M20.4 15A9 9 0 1 0 3.6 15" />
+                <circle cx="12" cy="14" r="1.5" fill="currentColor" />
+              </svg>
+            </span>
+            <div>
+              <div class="text-[11px] font-bold text-white leading-tight">Performance<br/>settings</div>
+            </div>
+          </button>
+
+          <button
+            id="hubLaunchButton"
+            class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#087CFF] via-[#00A5FF] to-[#00D8FF] hover:brightness-110 active:scale-[0.98] text-[#031024] font-black text-base tracking-wide shadow-[0_10px_28px_rgba(8,124,255,0.45)] transition flex items-center justify-center gap-2"
+          >
+            <span>Launch</span>
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <polygon points="6,4 20,12 6,20" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------------- -->
+      <!-- SCREEN 4: NATIVE ANDROID SUB-ACTIVITY ("← My gaming performance")   -->
+      <!-- ------------------------------------------------------------------- -->
+      <section
+        id="myPerformanceActivity"
+        aria-label="My gaming performance"
+        class="hidden absolute inset-0 z-[65] bg-[#061329] flex flex-col"
+      >
+        <!-- Android Action Bar + Horizontal Scrollable Tabs -->
+        <div class="px-4 pt-3 pb-2 border-b border-white/10 space-y-2.5 shrink-0 bg-[#07182F]/90 backdrop-blur-xl">
+          <div class="flex items-center justify-between">
+            <button
+              id="closePerfActivityBtn"
+              class="flex items-center gap-2 text-white hover:text-[#00D8FF] transition"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span class="text-base font-extrabold tracking-tight">My gaming performance</span>
+            </button>
+            <span class="font-mono text-[9px] px-2 py-0.5 rounded-full bg-[#087CFF]/20 border border-[#00D8FF]/30 text-[#00D8FF]">
+              PROFILE
+            </span>
+          </div>
+
+          <div id="perfActivityTabsRow" class="flex items-center gap-4 overflow-x-auto pb-1 text-xs font-bold"></div>
+        </div>
+
+        <!-- Activity Scrollable Content -->
+        <div id="perfActivityContent" class="flex-1 overflow-y-auto p-4 space-y-3.5"></div>
+      </section>
+
+      <!-- ------------------------------------------------------------------- -->
+      <!-- SCREEN 5: NATIVE ANDROID SUB-ACTIVITY (DIAGNOSTICS & TOOL PAGES)    -->
+      <!-- ------------------------------------------------------------------- -->
+      <section
+        id="secondaryAndroidActivity"
+        aria-label="NEXOS Sub-Activity"
+        class="hidden absolute inset-0 z-[66] bg-[#061329] flex flex-col"
+      >
+        <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between shrink-0 bg-[#07182F]/90 backdrop-blur-xl">
+          <button
+            id="closeSecondaryActivityBtn"
+            class="flex items-center gap-2 text-white hover:text-[#00D8FF] transition"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span id="secondaryActivityTitle" class="text-base font-extrabold tracking-tight">Diagnostics</span>
+          </button>
+          <span class="font-mono text-[9px] text-[#00D8FF]">com.nexos.app</span>
+        </div>
+        <div id="secondaryActivityBody" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      </section>
+
+      <!-- ------------------------------------------------------------------- -->
+      <!-- ANDROID SLIDE-OVER NAVIGATION DRAWER (HAMBURGER MENU)               -->
+      <!-- ------------------------------------------------------------------- -->
+      <div id="androidNavDrawerBackdrop" class="hidden absolute inset-0 z-[72] bg-black/65 backdrop-blur-xs">
+        <aside class="w-[78%] max-w-[290px] h-full liquid-glass p-4 flex flex-col justify-between overflow-y-auto">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between pb-2.5 border-b border-white/10">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-sm rotate-45 bg-[#00D8FF] shadow-[0_0_8px_#00D8FF]"></span>
+                <span class="font-black tracking-widest text-sm text-white">NEXOS</span>
+              </div>
+              <button id="closeAndroidDrawerBtn" class="text-sky-200 hover:text-white text-sm px-2 py-0.5">✕</button>
+            </div>
+
+            <nav id="androidDrawerMenuList" class="space-y-1 text-xs font-semibold"></nav>
+          </div>
+
+          <div class="pt-3 border-t border-white/10 text-[10px] font-mono text-sky-300/75">
+            Local-first • Zero fake telemetry
+          </div>
+        </aside>
+      </div>
+
+      <!-- ------------------------------------------------------------------- -->
+      <!-- "+ ADD" INSTALLED APPS SELECTOR MODAL                               -->
+      <!-- ------------------------------------------------------------------- -->
+      <div id="addGamesModal" class="hidden absolute inset-0 z-[74] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="w-full max-w-xs liquid-glass rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-mono text-[9px] text-[#00D8FF] uppercase">PACKAGE MANAGER</div>
+              <h3 class="text-sm font-extrabold text-white">Select Installed Games</h3>
+            </div>
+            <button id="closeAddGamesModalBtn" class="w-7 h-7 rounded-full liquid-glass-card text-xs text-sky-100">✕</button>
+          </div>
+          <p class="text-[11px] text-sky-200/75">
+            Choose which installed Android apps are managed by NEXOS Game Space.
+          </p>
+          <div id="installedAppsChecklist" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+          <button id="saveSelectedGamesBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#087CFF] to-[#00D8FF] text-[#031024] font-extrabold text-xs">
+            Done
+          </button>
+        </div>
+      </div>
+
+      <!-- ------------------------------------------------------------------- -->
+      <!-- SCREEN 6: LANDSCAPE IN-GAME ARENA + DUAL-CAPSULE OVERLAY            -->
+      <!-- ------------------------------------------------------------------- -->
+      <section
+        id="landscapeInGameView"
+        aria-label="In-Game Arena & Overlay"
+        class="hidden absolute inset-0 z-[55] bg-[#040D1D] overflow-hidden"
+      >
+        <!-- Playable 60fps HTML5 Tactical Arena Canvas -->
+        <canvas id="tacticalArenaCanvas" class="block w-full h-full cursor-crosshair"></canvas>
+
+        <!-- Real Brightness Dimmer Layer -->
+        <div
+          id="screenBrightnessDimmer"
+          class="absolute inset-0 bg-black pointer-events-none z-10 transition-opacity duration-75"
+          style="opacity: 0;"
+        ></div>
+
+        <!-- Snapshot Shutter Flash -->
+        <div id="cameraShutterFlash" class="absolute inset-0 bg-cyan-200 pointer-events-none opacity-0 z-[60]"></div>
+
+        <!-- Sliding "NEXOS — Unrivaled Performance" Launch Banner Toast -->
+        <div id="gameLaunchBannerSlot" class="absolute top-3 left-1/2 -translate-x-1/2 z-[52] pointer-events-none"></div>
+
+        <!-- Scrolling Bullet Notifications Layer -->
+        <div id="bulletAlertsLayer" class="absolute inset-x-0 top-10 z-25 pointer-events-none flex flex-col gap-1 px-3 overflow-hidden h-20"></div>
+
+        <!-- PERSISTENT TOP-LEFT LIVE MEASURED rAF FPS BADGE -->
+        <div
+          id="inGameFpsBadge"
+          title="Live measured requestAnimationFrame FPS (tap to toggle overlay)"
+          class="absolute top-2.5 left-3 z-[48] cyan-fps-badge text-xl leading-none cursor-pointer px-1.5 py-0.5 rounded"
+        >
+          60
+        </div>
+
+        <!-- SUBTLE LEFT-EDGE GLOWING NEXOS HANDLE TAB -->
+        <button
+          id="leftEdgeHandleBtn"
+          aria-label="Open or collapse NEXOS Overlay"
+          class="absolute left-0 top-1/2 -translate-y-1/2 z-[45] w-3.5 h-20 rounded-r-xl liquid-glass border-l-0 flex items-center justify-center group"
+        >
+          <span class="w-1 h-10 rounded-full bg-[#00D8FF]/70 group-hover:bg-[#00D8FF] shadow-[0_0_8px_#00D8FF] transition"></span>
+        </button>
+
+        <!-- TOP-RIGHT FLOATING QUICK PILLS (PUSH ALERTS & AUDIO) + RECORDING CHIP -->
+        <div class="absolute top-2.5 right-3 z-35 flex items-start gap-2">
+          <div id="floatingWindowQuickPills" class="hidden flex-col items-end gap-1.5">
+            <button id="pillPushAlertBtn" class="flex flex-col items-center gap-0.5" title="Spawn Bullet Notification">
+              <span class="w-8 h-8 rounded-xl liquid-glass-pill flex items-center justify-center text-[#00D8FF]">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                </svg>
+              </span>
+              <span class="text-[9px] font-semibold text-sky-100 bg-[#061329]/80 px-1 rounded">Push Alerts</span>
+            </button>
+
+            <button id="pillAudioMuteBtn" class="flex flex-col items-center gap-0.5" title="Toggle Audio Mute">
+              <span id="pillAudioIcon" class="w-8 h-8 rounded-xl liquid-glass-pill flex items-center justify-center text-[#00D8FF]">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z" />
+                </svg>
+              </span>
+              <span id="pillAudioLabel" class="text-[9px] font-semibold text-sky-100 bg-[#061329]/80 px-1 rounded">Audio</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <div id="recordingStatusChip" class="hidden items-center gap-1 px-2 py-1 rounded-full bg-rose-600/90 text-white font-mono text-[10px] font-bold">
+              <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+              <span id="recordingClockText">00:00</span>
+            </div>
+
+            <button
+              id="toggleOverlayTopBtn"
+              class="px-2.5 py-1 rounded-full liquid-glass-pill text-[10px] font-bold text-sky-100 hover:border-[#00D8FF] transition"
+            >
+              Overlay
+            </button>
+          </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- DUAL-CAPSULE LIQUID-GLASS IN-GAME OVERLAY                         -->
+        <!-- ================================================================= -->
+        <aside
+          id="dualCapsuleOverlay"
+          aria-label="NEXOS Dual-Capsule Overlay"
+          class="absolute left-4 top-1/2 -translate-y-1/2 z-[42] flex items-stretch gap-2 h-[88%] max-h-[305px] transition-all duration-200"
+        >
+          <!-- LEFT VERTICAL CAPSULE RAIL -->
+          <nav class="liquid-glass w-[62px] rounded-[30px] py-2.5 px-1 flex flex-col items-center justify-between shrink-0 overflow-y-auto">
+            <div class="w-full flex flex-col items-center gap-1.5">
+              <button data-capsule-tab="performance" class="capsule-nav-btn w-full flex flex-col items-center gap-0.5 py-1 rounded-xl transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 13l3.5-3.5M20.4 15A9 9 0 1 0 3.6 15" />
+                  <circle cx="12" cy="14" r="1.5" fill="currentColor" />
+                </svg>
+                <span class="text-[9px] font-semibold leading-[1.1] text-center">Perform-<br/>ance</span>
+              </button>
+
+              <button data-capsule-tab="tools" class="capsule-nav-btn w-full flex flex-col items-center gap-0.5 py-1 rounded-xl transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="4" y="4" width="6.5" height="6.5" rx="1.6" />
+                  <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6" />
+                  <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6" />
+                  <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6" />
+                </svg>
+                <span class="text-[9px] font-semibold leading-tight">Tools</span>
+              </button>
+
+              <button data-capsule-tab="me" class="capsule-nav-btn w-full flex flex-col items-center gap-0.5 py-1 rounded-xl transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M5 19.5c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5v.5H5v-.5z" />
+                </svg>
+                <span class="text-[9px] font-semibold leading-tight">Me</span>
+              </button>
+            </div>
+
+            <div class="w-7 h-[1px] bg-[#00D8FF]/20 my-1 shrink-0"></div>
+
+            <!-- Bottom 3 Circular Floating Mini-App Launchers -->
+            <div class="w-full flex flex-col items-center gap-1.5">
+              <button
+                data-launch-mini-app="notes"
+                title="Floating Window: Quick Notes"
+                class="w-9 h-9 rounded-full bg-[#061329]/90 border border-[#00D8FF]/40 hover:border-[#00D8FF] flex items-center justify-center text-[#00D8FF] relative transition active:scale-90"
+              >
+                <span class="text-xs">📝</span>
+                <span id="activeDot-notes" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#00D8FF]"></span>
+              </button>
+
+              <button
+                data-launch-mini-app="calc"
+                title="Floating Window: Calculator & Timer"
+                class="w-9 h-9 rounded-full bg-[#087CFF]/25 border border-[#00A5FF]/50 hover:border-[#00D8FF] flex items-center justify-center text-[#00A5FF] relative transition active:scale-90"
+              >
+                <span class="text-xs">🧮</span>
+                <span id="activeDot-calc" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#00D8FF]"></span>
+              </button>
+
+              <button
+                data-launch-mini-app="media"
+                title="Floating Window: Media & Music Deck"
+                class="w-9 h-9 rounded-full bg-[#0B1F3D] border border-[#725BFF]/55 hover:border-[#00D8FF] flex items-center justify-center text-white relative transition active:scale-90"
+              >
+                <span class="text-xs">🎵</span>
+                <span id="activeDot-media" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#00D8FF]"></span>
+              </button>
+            </div>
+          </nav>
+
+          <!-- RIGHT EXPANDABLE LIQUID-GLASS PANEL -->
+          <div
+            id="capsuleRightPanel"
+            class="liquid-glass w-[275px] sm:w-[295px] rounded-[24px] p-3 overflow-y-auto flex flex-col justify-between"
+          ></div>
+        </aside>
+
+        <!-- TABLET-STYLE RESIZABLE LIQUID-GLASS FLOATING WINDOWS LAYER -->
+        <div id="floatingMiniWindowsLayer" class="absolute inset-0 z-30 pointer-events-none"></div>
+
+        <!-- MISTOUCH PREVENTION (FULL-SCREEN SLIDE-TO-UNLOCK SHIELD) -->
+        <div
+          id="mistouchShieldOverlay"
+          class="hidden absolute inset-0 z-[58] bg-[#061329]/90 backdrop-blur-xl flex flex-col items-center justify-center p-5 text-center space-y-3"
+        >
+          <div class="w-12 h-12 rounded-2xl liquid-glass flex items-center justify-center text-[#00D8FF] text-xl">🔒</div>
+          <div class="text-sm font-extrabold text-white">Mistouch Prevention Active</div>
+          <p class="text-[11px] text-sky-200/80 max-w-xs">
+            Game session and telemetry continue running while accidental screen touches are locked.
+          </p>
+          <div class="w-56 p-2 rounded-full liquid-glass-card">
+            <input id="mistouchUnlockRange" type="range" min="0" max="100" value="0" class="w-full accent-[#00D8FF] cursor-pointer" />
+            <div class="font-mono text-[9px] text-[#00D8FF] uppercase">Slide right to unlock ››</div>
+          </div>
+        </div>
+
+        <!-- OLED OFF-SCREEN POWER-SAVE CURTAIN (TAP TO WAKE) -->
+        <button
+          id="oledOffScreenCurtain"
+          class="hidden absolute inset-0 z-[59] bg-black flex flex-col items-center justify-center p-4 text-center cursor-pointer"
+        >
+          <span class="font-mono text-[10px] text-sky-400/50 tracking-widest uppercase">
+            NEXOS OLED POWER-SAVE ACTIVE • TAP ANYWHERE TO WAKE
+          </span>
+        </button>
+
+        <!-- VOICE CHANGER DSP POPOVER -->
+        <div
+          id="voiceDspPopover"
+          class="hidden absolute inset-0 z-[57] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div class="w-full max-w-xs liquid-glass rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-mono text-[9px] text-[#00D8FF]">NEXOS ACOUSTIC DSP</div>
+                <h3 class="text-sm font-extrabold text-white">Voice Changer</h3>
+              </div>
+              <button id="closeVoiceDspBtn" class="w-7 h-7 rounded-full liquid-glass-card text-xs text-sky-100">✕</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${['Natural', 'Cyber Recon', 'Titan Bass', 'Stealth Comms'].map(p => `
+                <button data-voice-preset="${p}" class="voice-preset-opt py-2 px-2.5 rounded-xl text-[11px] font-bold text-left transition"></button>
+              `).join('')}
+            </div>
+            <button id="previewVoiceDspBtn" class="w-full py-2 rounded-xl bg-gradient-to-r from-[#087CFF] to-[#00D8FF] text-[#031024] font-extrabold text-xs">
+              ▶ Preview Web Audio Voice Tone
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- In-Phone Toast Banner -->
+      <div id="phoneToastBanner" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-[95] pointer-events-none">
+        <div class="px-3.5 py-1.5 rounded-full liquid-glass-pill text-[11px] font-semibold text-white flex items-center gap-2 whitespace-nowrap">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#00D8FF] shadow-[0_0_6px_#00D8FF]"></span>
+          <span id="phoneToastText"></span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- C. INTERACTIVE ANDROID BOTTOM GESTURE NAVIGATION PILL                 -->
+    <!-- ===================================================================== -->
+    <footer
+      id="androidGestureBar"
+      class="relative z-[90] h-6 flex items-center justify-center shrink-0 bg-[#040C1B]/80 backdrop-blur-md"
+    >
+      <button
+        id="androidHomeGesturePill"
+        title="Tap or swipe up to return to Android Home Screen"
+        aria-label="Android Home Gesture Navigation Pill"
+        class="w-32 h-1.5 rounded-full bg-white/55 hover:bg-[#00D8FF] active:scale-x-110 transition cursor-pointer"
+      ></button>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PERSISTENT STATE & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'nexos_android_phone_v1';
+
+    const DEFAULT_STATE = {
+      screen: 'hub', // 'launcher' | 'hub' | 'game'
+      orientation: 'portrait', // 'portrait' | 'landscape'
+      overlayOpen: true,
+      capsuleTab: 'performance', // 'performance' | 'tools' | 'me'
+      toolsPage: 1, // 1 | 2
+      perfTab: 'Performance', // 'Performance' | 'Hardware & Clocks' | 'Display' | 'Controls' | 'Network settings' | 'Focus settings'
+      activeGameId: 'vector-arena',
+      soundEffects: true,
+
+      // Performance & Display
+      powerMode: 'Balanced', // 'Power-saving' | 'Balanced' | 'PRO'
+      graphicsQuality: 'Original', // 'Original' | 'Vivid HDR'
+      refreshRate: '120 Hz', // '60 Hz' | '120 Hz'
+      touchResponse: 'Standard', // 'Standard' | 'High'
+      hyperResponse: true,
+      touchSensitivity: 0, // -2 to +2
+      aimReticleStyle: 'Crosshair', // 'Crosshair' | 'Diamond' | 'Dot'
+
+      // Network & Focus
+      smartDualChannel: true,
+      priorityDnd: false,
+      bulletNotifications: true,
+      autoRejectCalls: false,
+
+      // Tools Grid States
+      brightnessPct: 100,
+      addedToNexos: true,
+      networkBoost: false,
+      systemStatusHud: false,
+      aimAssist: false,
+      tacticalCallouts: false,
+      voicePreset: 'Natural',
+      audioMuted: false,
+
+      // Installed Android Apps Catalog
+      installedApps: [
+        { id: 'vector-arena', name: 'Vector Arena', pkg: 'com.nexos.games.vectorarena', genre: 'Tactical Shooter', accent: '#00D8FF', isGame: true, playedSeconds: 114720 },
+        { id: 'cyber-drift', name: 'Cyber Drift', pkg: 'com.nexos.games.cyberdrift', genre: 'Velocity Arcade', accent: '#087CFF', isGame: true, playedSeconds: 206760 },
+        { id: 'mech-strike', name: 'Mech Strike', pkg: 'com.nexos.games.mechstrike', genre: 'Exo Skirmish', accent: '#725BFF', isGame: true, playedSeconds: 84600 },
+        { id: 'star-odyssey', name: 'Star Odyssey', pkg: 'com.nexos.games.starodyssey', genre: 'Space Action', accent: '#38BDF8', isGame: false, playedSeconds: 19200 },
+        { id: 'pixel-notes', name: 'Notes Keep', pkg: 'com.android.notes', genre: 'Productivity', accent: '#94A3B8', isGame: false, playedSeconds: 0 }
+      ],
+
+      quickNotes: 'NEXOS Tactical Notes:\n• Drag top ••• handle to move floating windows.\n• Drag white corner brackets to resize.',
+      calcBuffer: ''
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          installedApps: Array.isArray(parsed.installedApps) && parsed.installedApps.length
+            ? parsed.installedApps
+            : structuredClone(DEFAULT_STATE.installedApps)
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    // =========================================================================
+    // 2. REAL TELEMETRY & CAPABILITY PROBES (ZERO FAKE NUMBERS)
+    // =========================================================================
+    const telemetry = {
+      fps: 60,
+      frameMs: 16.7,
+      battery: { available: false, pct: null, charging: false },
+      network: { available: navigator.onLine, type: navigator.onLine ? '5G / Wi-Fi' : 'Offline', rttMs: null },
+      memory: { available: false, summary: 'UNAVAILABLE on this device' },
+      cpuCores: typeof navigator.hardwareConcurrency === 'number'
+        ? { available: true, value: `${navigator.hardwareConcurrency} Cores` }
+        : { available: false, value: 'UNAVAILABLE on this device' },
+      thermal: { available: false, value: 'UNAVAILABLE on this device' },
+      gpuClocks: { available: false, value: 'UNAVAILABLE on this device' },
+      sessionStartTs: Date.now(),
+      snapshots: [],
+      isRecording: false,
+      recStartTs: 0,
+      mediaRecorder: null,
+      recChunks: [],
+      floatingWindows: [],
+      topZ: 34,
+      timerSec: 300,
+      timerActive: false,
+      musicPlaying: false
+    };
+
+    async function initRealDeviceProbes() {
+      if (typeof navigator.getBattery === 'function') {
+        try {
+          const bat = await navigator.getBattery();
+          const syncBat = () => {
+            telemetry.battery = {
+              available: true,
+              pct: Math.round(bat.level * 100),
+              charging: Boolean(bat.charging)
+            };
+            updateStatusBar();
+            renderCurrentScreen();
+          };
+          syncBat();
+          bat.addEventListener('levelchange', syncBat);
+          bat.addEventListener('chargingchange', syncBat);
+        } catch {
+          telemetry.battery.available = false;
+        }
+      }
+
+      refreshNetworkTelemetry();
+      window.addEventListener('online', refreshNetworkTelemetry);
+      window.addEventListener('offline', refreshNetworkTelemetry);
+      if (navigator.connection && typeof navigator.connection.addEventListener === 'function') {
+        navigator.connection.addEventListener('change', refreshNetworkTelemetry);
+      }
+
+      refreshMemoryTelemetry();
+    }
+
+    function refreshNetworkTelemetry() {
+      if (!navigator.onLine) {
+        telemetry.network = { available: false, type: 'Offline', rttMs: null };
+        updateStatusBar();
+        return;
+      }
+      const conn = navigator.connection;
+      const typeLabel = conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : 'Wi-Fi';
+      const rttVal = conn && typeof conn.rtt === 'number' && conn.rtt > 0 ? conn.rtt : null;
+      telemetry.network = { available: true, type: typeLabel, rttMs: rttVal };
+      updateStatusBar();
+    }
+
+    function refreshMemoryTelemetry() {
+      if (performance && performance.memory && typeof performance.memory.usedJSHeapSize === 'number') {
+        const used = Math.round(performance.memory.usedJSHeapSize / (1024 * 1024));
+        const cap = Math.round(performance.memory.jsJSHeapSizeLimit || performance.memory.jsHeapSizeLimit / (1024 * 1024));
+        telemetry.memory = { available: true, summary: `${used} / ${cap} MB Heap` };
+      } else if (typeof navigator.deviceMemory === 'number') {
+        telemetry.memory = { available: true, summary: `${navigator.deviceMemory} GB Device Hint` };
+      } else {
+        telemetry.memory = { available: false, summary: 'UNAVAILABLE on this device' };
+      }
+    }
+
+    // =========================================================================
+    // 3. WEB AUDIO SYNTHESIZER (BOOT CHIME, TURBO WHOOSH + LOCK-IN, VOICE DSP)
+    // =========================================================================
+    let sharedAudioCtx = null;
+    function getAudioCtx() {
+      if (!state.soundEffects || state.audioMuted) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!sharedAudioCtx) sharedAudioCtx = new Ctx();
+      if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+      return sharedAudioCtx;
+    }
+
+    function playCrystallineBootChime() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const notes = [392.0, 523.25, 659.25, 783.99];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          const t0 = now + i * 0.075;
+          osc.frequency.setValueAtTime(freq, t0);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.06, t0 + 0.24);
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.linearRampToValueAtTime(0.042, t0 + 0.035);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.30);
+        });
+      } catch {}
+    }
+
+    function playTurboWhooshAndLockIn() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        // Filtered noise whoosh sweep
+        const len = Math.floor(ctx.sampleRate * 0.42);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.Q.value = 3.4;
+        bp.frequency.setValueAtTime(200, now);
+        bp.frequency.exponentialRampToValueAtTime(1850, now + 0.36);
+
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.001, now);
+        nGain.gain.linearRampToValueAtTime(0.085, now + 0.08);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.40);
+
+        src.connect(bp);
+        bp.connect(nGain);
+        nGain.connect(ctx.destination);
+        src.start(now);
+        src.stop(now + 0.42);
+
+        // Harmonic Lock-In Chord at 0.32s
+        [440, 659.25].forEach(freq => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + 0.30);
+          gain.gain.setValueAtTime(0.001, now + 0.30);
+          gain.gain.linearRampToValueAtTime(0.055, now + 0.34);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + 0.30);
+          osc.stop(now + 0.64);
+        });
+      } catch {}
+    }
+
+    function playShutterSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1150, now);
+        osc.frequency.exponentialRampToValueAtTime(260, now + 0.07);
+        gain.gain.setValueAtTime(0.065, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } catch {}
+    }
+
+    function playVoicePresetSample() {
+      const ctx = getAudioCtx();
+      if (!ctx) {
+        showPhoneToast('Unmute audio or enable Sound Effects to preview.');
+        return;
+      }
+      const map = {
+        'Natural': [250, 310],
+        'Cyber Recon': [480, 660],
+        'Titan Bass': [110, 145],
+        'Stealth Comms': [350, 290]
+      };
+      const [f1, f2] = map[state.voicePreset] || [250, 310];
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = state.voicePreset === 'Titan Bass' ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(f1, now);
+      osc.frequency.linearRampToValueAtTime(f2, now + 0.25);
+      filter.type = 'bandpass';
+      filter.frequency.value = 920;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.06, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.34);
+    }
+
+    let synthLoop = null;
+    function toggleMusicSynth() {
+      if (telemetry.musicPlaying) {
+        clearInterval(synthLoop);
+        synthLoop = null;
+        telemetry.musicPlaying = false;
+        renderFloatingWindows();
+        return;
+      }
+      if (state.audioMuted) {
+        state.audioMuted = false;
+        saveState();
+        updateQuickAudioPill();
+      }
+      const ctx = getAudioCtx();
+      if (!ctx) {
+        showPhoneToast('Sound Effects disabled in Settings.');
+        return;
+      }
+      telemetry.musicPlaying = true;
+      const scale = [261.63, 329.63, 392.0, 493.88, 523.25, 392.0];
+      let idx = 0;
+      const step = () => {
+        if (!telemetry.musicPlaying || state.audioMuted) return;
+        const c = getAudioCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(scale[idx++ % scale.length], now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.032, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      };
+      step();
+      synthLoop = setInterval(step, 480);
+      renderFloatingWindows();
+    }
+
+    // =========================================================================
+    // 4. PLAYABLE 60FPS HTML5 TACTICAL ARENA + LIVE rAF FPS COUNTER
+    // =========================================================================
+    const arenaCanvas = document.getElementById('tacticalArenaCanvas');
+    const arenaCtx = arenaCanvas.getContext('2d');
+
+    const arena = {
+      aimX: 0.5,
+      aimY: 0.46,
+      targetX: 0.5,
+      targetY: 0.46,
+      score: 0,
+      drones: [],
+      lasers: [],
+      sparks: [],
+      lastFrameTs: performance.now(),
+      fpsAccumTime: 0,
+      fpsAccumFrames: 0
+    };
+
+    function syncArenaCanvasResolution() {
+      const box = document.getElementById('phoneViewportBody');
+      if (!box) return;
+      arenaCanvas.width = Math.max(300, box.clientWidth);
+      arenaCanvas.height = Math.max(240, box.clientHeight);
+    }
+
+    function createArenaDrone() {
+      return {
+        x: 0.16 + Math.random() * 0.68,
+        y: 0.18 + Math.random() * 0.44,
+        scale: 0.45 + Math.random() * 0.55,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: (Math.random() - 0.5) * 0.14
+      };
+    }
+
+    function resetArena() {
+      syncArenaCanvasResolution();
+      arena.drones = Array.from({ length: 5 }, createArenaDrone);
+      arena.lasers = [];
+      arena.sparks = [];
+    }
+
+    function triggerArenaShot() {
+      if (state.screen !== 'game') return;
+      const W = arenaCanvas.width;
+      const H = arenaCanvas.height;
+      arena.lasers.push({
+        x1: W * 0.5,
+        y1: H * 0.92,
+        x2: arena.aimX * W,
+        y2: arena.aimY * H,
+        ttl: 0.15
+      });
+
+      const hx = arena.aimX * W;
+      const hy = arena.aimY * H;
+      arena.drones.forEach((d, idx) => {
+        const dx = d.x * W;
+        const dy = d.y * H;
+        const hitRadius = 24 * d.scale + 12;
+        if (Math.hypot(hx - dx, hy - dy) <= hitRadius) {
+          arena.score += 100;
+          for (let i = 0; i < 12; i++) {
+            arena.sparks.push({
+              x: dx,
+              y: dy,
+              vx: (Math.random() - 0.5) * 220,
+              vy: (Math.random() - 0.5) * 220,
+              ttl: 0.38
+            });
+          }
+          arena.drones[idx] = createArenaDrone();
+        }
+      });
+    }
+
+    function runArenaAnimationLoop(now) {
+      const dtRaw = Math.max(0.001, (now - arena.lastFrameTs) / 1000);
+      arena.lastFrameTs = now;
+
+      // Measure real requestAnimationFrame FPS
+      arena.fpsAccumTime += dtRaw;
+      arena.fpsAccumFrames += 1;
+      if (arena.fpsAccumTime >= 0.45) {
+        telemetry.fps = Math.round(arena.fpsAccumFrames / arena.fpsAccumTime);
+        telemetry.frameMs = +(1000 / Math.max(1, telemetry.fps)).toFixed(1);
+        arena.fpsAccumTime = 0;
+        arena.fpsAccumFrames = 0;
+
+        const badge = document.getElementById('inGameFpsBadge');
+        if (badge) badge.textContent = String(telemetry.fps);
+        refreshMemoryTelemetry();
+        patchLiveOverlayMetrics();
+      }
+
+      if (state.screen === 'game') {
+        const dt = Math.min(0.05, dtRaw);
+        const W = arenaCanvas.width;
+        const H = arenaCanvas.height;
+
+        const respRate = (state.touchResponse === 'High' ? 25 : 14) + state.touchSensitivity * 3 + (state.hyperResponse ? 4 : 0);
+        arena.aimX += (arena.targetX - arena.aimX) * Math.min(1, dt * Math.max(6, respRate));
+        arena.aimY += (arena.targetY - arena.aimY) * Math.min(1, dt * Math.max(6, respRate));
+
+        const speedMult = state.powerMode === 'PRO' ? 1.24 : state.powerMode === 'Power-saving' ? 0.78 : 1.0;
+
+        // Midnight Blue Horizon Sky & Grid Floor
+        const bg = arenaCtx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#040D1D');
+        bg.addColorStop(0.52, '#092246');
+        bg.addColorStop(1, '#040D1D');
+        arenaCtx.fillStyle = bg;
+        arenaCtx.fillRect(0, 0, W, H);
+
+        const horizon = H * 0.52;
+        arenaCtx.strokeStyle = 'rgba(0, 216, 255, 0.13)';
+        arenaCtx.lineWidth = 1;
+        for (let i = -7; i <= 7; i++) {
+          arenaCtx.beginPath();
+          arenaCtx.moveTo(W * 0.5 + i * 28, horizon);
+          arenaCtx.lineTo(W * 0.5 + i * 145, H);
+          arenaCtx.stroke();
+        }
+        const scroll = (now * 0.08 * speedMult) % 40;
+        for (let r = 0; r < 8; r++) {
+          const frac = (r * 40 + scroll) / (8 * 40);
+          const y = horizon + Math.pow(frac, 1.5) * (H - horizon);
+          arenaCtx.beginPath();
+          arenaCtx.moveTo(0, y);
+          arenaCtx.lineTo(W, y);
+          arenaCtx.stroke();
+        }
+
+        // Drones
+        arena.drones.forEach(d => {
+          d.x += d.vx * speedMult * dt;
+          d.y += d.vy * speedMult * dt;
+          if (d.x < 0.12 || d.x > 0.88) d.vx *= -1;
+          if (d.y < 0.16 || d.y > 0.68) d.vy *= -1;
+
+          const dx = d.x * W;
+          const dy = d.y * H;
+          const rad = 20 * d.scale + 10;
+          arenaCtx.strokeStyle = '#00D8FF';
+          arenaCtx.fillStyle = 'rgba(8, 124, 255, 0.22)';
+          arenaCtx.lineWidth = 1.8;
+          arenaCtx.beginPath();
+          arenaCtx.moveTo(dx, dy - rad);
+          arenaCtx.lineTo(dx + rad, dy);
+          arenaCtx.lineTo(dx, dy + rad);
+          arenaCtx.lineTo(dx - rad, dy);
+          arenaCtx.closePath();
+          arenaCtx.fill();
+          arenaCtx.stroke();
+        });
+
+        // Lasers
+        arena.lasers.forEach(l => {
+          l.ttl -= dt;
+          arenaCtx.strokeStyle = `rgba(0, 240, 255, ${Math.max(0, l.ttl * 6.5)})`;
+          arenaCtx.lineWidth = 2.4;
+          arenaCtx.beginPath();
+          arenaCtx.moveTo(l.x1, l.y1);
+          arenaCtx.lineTo(l.x2, l.y2);
+          arenaCtx.stroke();
+        });
+        arena.lasers = arena.lasers.filter(l => l.ttl > 0);
+
+        // Sparks
+        arena.sparks.forEach(s => {
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.ttl -= dt;
+          arenaCtx.fillStyle = `rgba(0, 216, 255, ${Math.max(0, s.ttl * 2.5)})`;
+          arenaCtx.fillRect(s.x - 2, s.y - 2, 4, 4);
+        });
+        arena.sparks = arena.sparks.filter(s => s.ttl > 0);
+
+        // Custom Tactical Crosshair Reticle
+        const cx = arena.aimX * W;
+        const cy = arena.aimY * H;
+        if (state.aimAssist) {
+          arenaCtx.save();
+          arenaCtx.translate(cx, cy);
+          arenaCtx.strokeStyle = '#00F0FF';
+          arenaCtx.fillStyle = '#00F0FF';
+          arenaCtx.lineWidth = 2;
+          arenaCtx.shadowColor = 'rgba(0, 216, 255, 0.85)';
+          arenaCtx.shadowBlur = 10;
+
+          if (state.aimReticleStyle === 'Diamond') {
+            arenaCtx.beginPath();
+            arenaCtx.moveTo(0, -18);
+            arenaCtx.lineTo(18, 0);
+            arenaCtx.lineTo(0, 18);
+            arenaCtx.lineTo(-18, 0);
+            arenaCtx.closePath();
+            arenaCtx.stroke();
+          } else if (state.aimReticleStyle === 'Crosshair') {
+            arenaCtx.beginPath();
+            arenaCtx.arc(0, 0, 16, 0, Math.PI * 2);
+            arenaCtx.moveTo(-24, 0); arenaCtx.lineTo(-8, 0);
+            arenaCtx.moveTo(8, 0); arenaCtx.lineTo(24, 0);
+            arenaCtx.moveTo(0, -24); arenaCtx.lineTo(0, -8);
+            arenaCtx.moveTo(0, 8); arenaCtx.lineTo(0, 24);
+            arenaCtx.stroke();
+          }
+          arenaCtx.beginPath();
+          arenaCtx.arc(0, 0, 3, 0, Math.PI * 2);
+          arenaCtx.fill();
+          arenaCtx.restore();
+        } else {
+          arenaCtx.fillStyle = 'rgba(240, 247, 255, 0.55)';
+          arenaCtx.beginPath();
+          arenaCtx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+          arenaCtx.fill();
+        }
+
+        // Optional System Status Mini-HUD Pill
+        if (state.systemStatusHud) {
+          const netLbl = telemetry.network.rttMs !== null ? `${telemetry.network.rttMs} ms` : telemetry.network.type;
+          const batLbl = telemetry.battery.available ? `${telemetry.battery.pct}%` : 'UNAVAIL';
+          arenaCtx.fillStyle = 'rgba(7, 24, 47, 0.86)';
+          arenaCtx.beginPath();
+          arenaCtx.roundRect(12, H - 34, 295, 24, 12);
+          arenaCtx.fill();
+          arenaCtx.strokeStyle = 'rgba(0, 216, 255, 0.35)';
+          arenaCtx.stroke();
+          arenaCtx.fillStyle = '#00D8FF';
+          arenaCtx.font = '700 10px "JetBrains Mono", monospace';
+          arenaCtx.fillText(`FPS ${telemetry.fps} | ${telemetry.frameMs}ms | NET ${netLbl} | BAT ${batLbl}`, 20, H - 18);
+        }
+
+        // Optional Tactical Callouts Pill
+        if (state.tacticalCallouts) {
+          arenaCtx.fillStyle = 'rgba(7, 24, 47, 0.85)';
+          arenaCtx.beginPath();
+          arenaCtx.roundRect(W - 190, H - 34, 178, 24, 12);
+          arenaCtx.fill();
+          arenaCtx.fillStyle = '#E0F7FF';
+          arenaCtx.font = '600 10px "Inter", sans-serif';
+          arenaCtx.fillText(`⚡ Score: ${arena.score} • Sector Clear`, W - 180, H - 18);
+        }
+      }
+
+      requestAnimationFrame(runArenaAnimationLoop);
+    }
+
+    arenaCanvas.addEventListener('pointermove', e => {
+      const rect = arenaCanvas.getBoundingClientRect();
+      const mult = 1 + state.touchSensitivity * 0.14;
+      const nx = 0.5 + (((e.clientX - rect.left) / rect.width) - 0.5) * mult;
+      const ny = 0.5 + (((e.clientY - rect.top) / rect.height) - 0.5) * mult;
+      arena.targetX = Math.max(0.06, Math.min(0.94, nx));
+      arena.targetY = Math.max(0.08, Math.min(0.90, ny));
+    });
+    arenaCanvas.addEventListener('pointerdown', e => {
+      const rect = arenaCanvas.getBoundingClientRect();
+      arena.targetX = Math.max(0.06, Math.min(0.94, (e.clientX - rect.left) / rect.width));
+      arena.targetY = Math.max(0.08, Math.min(0.90, (e.clientY - rect.top) / rect.height));
+      triggerArenaShot();
+    });
+    window.addEventListener('keydown', e => {
+      if (state.screen !== 'game') return;
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      const step = state.touchResponse === 'High' ? 0.06 : 0.04;
+      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') arena.targetX = Math.max(0.06, arena.targetX - step);
+      else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') arena.targetX = Math.min(0.94, arena.targetX + step);
+      else if (e.key === ' ') { e.preventDefault(); triggerArenaShot(); }
+    });
+
+    // =========================================================================
+    // 5. PORTRAIT NEXOS GAME HUB & SUB-ACTIVITIES
+    // =========================================================================
+    function getSelectedGame() {
+      const games = state.installedApps.filter(a => a.isGame);
+      return games.find(g => g.id === state.activeGameId) || games[0] || state.installedApps[0];
+    }
+
+    function renderPortraitHub() {
+      const game = getSelectedGame();
+      const liveSec = Math.floor((Date.now() - telemetry.sessionStartTs) / 1000);
+      const totalSec = (game.playedSeconds || 0) + (state.screen === 'game' ? liveSec : 0);
+
+      document.getElementById('hubHeroGameTitle').textContent = game.name;
+      document.getElementById('hubHeroPlayTime').textContent = `Played ${formatHoursMins(totalSec)}`;
+      document.getElementById('hubGenreTag').textContent = game.genre;
+      document.getElementById('hubProfileTag').textContent = state.powerMode;
+
+      const gameList = state.installedApps.filter(a => a.isGame);
+      const strip = document.getElementById('hubGameStrip');
+      strip.innerHTML = `
+        <div class="w-11 h-11 rounded-2xl bg-[#087CFF]/20 border border-[#00D8FF]/45 flex items-center justify-center text-[#00D8FF] shrink-0" title="NEXOS Game Space">
+          🎮
+        </div>
+        ${gameList.map(g => {
+          const active = g.id === game.id;
+          return `
+            <button
+              data-select-hub-game="${g.id}"
+              class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition ${
+                active
+                  ? 'bg-gradient-to-br from-[#087CFF] to-[#00D8FF] p-[2px] shadow-[0_0_16px_rgba(0,216,255,0.5)]'
+                  : 'liquid-glass-card opacity-75 hover:opacity-100'
+              }"
+              title="${escapeHtml(g.name)}"
+            >
+              <span class="w-full h-full rounded-[14px] bg-[#07182F] flex items-center justify-center">
+                <span class="w-3.5 h-3.5 rounded-sm rotate-45" style="background:${g.accent};"></span>
+              </span>
+            </button>
+          `;
+        }).join('')}
+        <button
+          id="openAddGamesBtn"
+          class="px-3 h-11 rounded-2xl liquid-glass-card hover:border-[#00D8FF] flex items-center justify-center text-xs font-bold text-[#00D8FF] shrink-0 transition"
+        >
+          + Add
+        </button>
+      `;
+
+      strip.querySelectorAll('[data-select-hub-game]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeGameId = btn.dataset.selectHubGame;
+          saveState();
+          renderPortraitHub();
+        });
+      });
+
+      document.getElementById('openAddGamesBtn')?.addEventListener('click', openAddGamesModal);
+
+      const batStr = telemetry.battery.available ? `${telemetry.battery.pct}%` : 'UNAVAILABLE';
+      const netStr = telemetry.network.rttMs !== null ? `${telemetry.network.rttMs} ms` : telemetry.network.type;
+      document.getElementById('hubRealTelemetryRow').innerHTML = `
+        <div class="liquid-glass-card rounded-2xl p-2.5">
+          <div class="text-[9px] text-sky-300/75">Refresh</div>
+          <div class="font-mono text-xs font-extrabold text-[#00D8FF] mt-0.5">${state.refreshRate}</div>
+        </div>
+        <div class="liquid-glass-card rounded-2xl p-2.5">
+          <div class="text-[9px] text-sky-300/75">Battery</div>
+          <div class="font-mono text-xs font-extrabold ${telemetry.battery.available ? 'text-white' : 'text-amber-300'} mt-0.5 truncate">${batStr}</div>
+        </div>
+        <div class="liquid-glass-card rounded-2xl p-2.5">
+          <div class="text-[9px] text-sky-300/75">Network</div>
+          <div class="font-mono text-xs font-extrabold text-white mt-0.5 truncate">${netStr}</div>
+        </div>
+      `;
+    }
+
+    function openAddGamesModal() {
+      const modal = document.getElementById('addGamesModal');
+      const list = document.getElementById('installedAppsChecklist');
+      modal.classList.remove('hidden');
+
+      list.innerHTML = state.installedApps.map(app => `
+        <label class="flex items-center justify-between p-2.5 rounded-2xl liquid-glass-card cursor-pointer">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-3 h-3 rounded-sm rotate-45 shrink-0" style="background:${app.accent};"></span>
+            <div class="truncate">
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(app.name)}</div>
+              <div class="font-mono text-[9px] text-sky-300/70 truncate">${escapeHtml(app.pkg)}</div>
+            </div>
+          </div>
+          <input type="checkbox" data-toggle-app-game="${app.id}" ${app.isGame ? 'checked' : ''} class="accent-[#00D8FF] w-4 h-4 shrink-0" />
+        </label>
+      `).join('');
+
+      list.querySelectorAll('[data-toggle-app-game]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const item = state.installedApps.find(a => a.id === cb.dataset.toggleAppGame);
+          if (item) {
+            item.isGame = cb.checked;
+            if (!state.installedApps.some(a => a.isGame)) {
+              item.isGame = true;
+              cb.checked = true;
+              showPhoneToast('At least one game must remain active.');
+            }
+            saveState();
+          }
+        });
+      });
+    }
+
+    // Native Android Sub-Activity: "← My gaming performance"
+    function renderPerformanceActivity() {
+      const tabs = ['Performance', 'Hardware & Clocks', 'Display', 'Controls', 'Network settings', 'Focus settings'];
+      const row = document.getElementById('perfActivityTabsRow');
+      row.innerHTML = tabs.map(t => {
+        const active = state.perfTab === t;
+        return `
+          <button
+            data-perf-activity-tab="${t}"
+            class="whitespace-nowrap pb-1.5 transition relative ${active ? 'text-[#00D8FF] font-extrabold' : 'text-sky-200/70 hover:text-white'}"
+          >
+            ${t}
+            ${active ? '<span class="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-[#00D8FF] shadow-[0_0_8px_#00D8FF]"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      row.querySelectorAll('[data-perf-activity-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.perfTab = btn.dataset.perfActivityTab;
+          saveState();
+          renderPerformanceActivity();
+        });
+      });
+
+      const body = document.getElementById('perfActivityContent');
+      if (state.perfTab === 'Performance') {
+        body.innerHTML = `
+          <div class="liquid-glass-card rounded-2xl p-3 text-[11px] text-sky-200 leading-relaxed">
+            <span class="font-mono font-bold text-[#00D8FF]">THERMAL SAFETY PRIORITY:</span>
+            NEXOS profiles adjust monitoring intervals and touch polling responsiveness within standard OS limits without claiming unsupported hardware overclocking.
+          </div>
+
+          <div class="space-y-2.5">
+            ${[
+              { id: 'Power-saving', title: 'ECO / Power-saving mode', desc: 'Reduces NEXOS background polling and animation overhead to preserve battery.' },
+              { id: 'Balanced', title: 'BALANCED mode', desc: 'Standard gaming profile balancing smooth telemetry and power efficiency.' },
+              { id: 'PRO', title: 'PRO GAMER mode', desc: 'Maximizes NEXOS overlay responsiveness and touch polling within thermal guardrails.' }
+            ].map(m => {
+              const active = state.powerMode === m.id;
+              return `
+                <button
+                  data-act-power="${m.id}"
+                  class="w-full text-left p-3.5 rounded-2xl transition ${
+                    active
+                      ? 'bg-[#087CFF]/22 border-[1.5px] border-[#00D8FF] shadow-[0_0_20px_rgba(0,165,255,0.22)]'
+                      : 'liquid-glass-card hover:border-[#00D8FF]/40'
+                  }"
+                >
+                  <div class="text-xs font-extrabold ${active ? 'text-[#00D8FF]' : 'text-white'}">${m.title}</div>
+                  <p class="text-[11px] text-sky-200/75 mt-1 leading-relaxed">${m.desc}</p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+        body.querySelectorAll('[data-act-power]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.powerMode = btn.dataset.actPower;
+            saveState();
+            renderPerformanceActivity();
+            renderPortraitHub();
+          });
+        });
+      } else if (state.perfTab === 'Hardware & Clocks') {
+        body.innerHTML = `
+          <div class="liquid-glass rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-white">Hardware &amp; Clock Capabilities</span>
+              <span class="font-mono text-[9px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300">
+                HONEST TELEMETRY
+              </span>
+            </div>
+            <div class="divide-y divide-white/10 text-xs">
+              <div class="py-2.5 flex justify-between gap-2">
+                <span class="text-sky-200">Logical CPU Cores</span>
+                <span class="font-mono font-bold text-[#00D8FF]">${telemetry.cpuCores.value}</span>
+              </div>
+              <div class="py-2.5 flex justify-between gap-2">
+                <span class="text-sky-200">CPU / GPU Clock Lock</span>
+                <span class="font-mono text-amber-300 text-right">UNAVAILABLE on this device</span>
+              </div>
+              <div class="py-2.5 flex justify-between gap-2">
+                <span class="text-sky-200">Core / Battery Temp</span>
+                <span class="font-mono text-amber-300 text-right">UNAVAILABLE on this device</span>
+              </div>
+              <div class="py-2.5 flex justify-between gap-2">
+                <span class="text-sky-200">Runtime Memory</span>
+                <span class="font-mono text-white text-right">${telemetry.memory.summary}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.perfTab === 'Display') {
+        body.innerHTML = `
+          <div class="liquid-glass rounded-3xl p-3.5 space-y-2.5">
+            <div class="text-xs font-bold text-white">Display Color Enhancement</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${['Original', 'Vivid HDR'].map(q => {
+                const active = state.graphicsQuality === q;
+                return `
+                  <button
+                    data-act-gfx="${q}"
+                    class="p-2 rounded-2xl text-center transition ${
+                      active ? 'bg-[#087CFF]/25 border-[1.5px] border-[#00D8FF]' : 'liquid-glass-card'
+                    }"
+                  >
+                    <div class="h-20 rounded-xl mb-1.5 flex items-center justify-center ${
+                      q === 'Vivid HDR'
+                        ? 'bg-gradient-to-br from-[#087CFF]/55 via-[#00D8FF]/40 to-[#725BFF]/55 saturate-150 contrast-125'
+                        : 'bg-gradient-to-br from-[#0B1F3D] to-[#061329]'
+                    }">
+                      <span class="font-mono text-[10px] font-bold text-white">${q === 'Vivid HDR' ? 'VIVID HDR +' : 'ORIGINAL'}</span>
+                    </div>
+                    <div class="text-[11px] font-bold ${active ? 'text-[#00D8FF]' : 'text-sky-100'}">${q}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="liquid-glass rounded-3xl p-3.5 space-y-2.5">
+            <div class="text-xs font-bold text-white">Screen Refresh Rate Target</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${['60 Hz', '120 Hz'].map(hz => {
+                const active = state.refreshRate === hz;
+                return `
+                  <button
+                    data-act-hz="${hz}"
+                    class="p-3 rounded-2xl text-center transition ${
+                      active ? 'bg-[#087CFF]/25 border-[1.5px] border-[#00D8FF]' : 'liquid-glass-card'
+                    }"
+                  >
+                    <div class="text-sm font-extrabold ${active ? 'text-[#00D8FF]' : 'text-white'}">${hz}</div>
+                    <div class="text-[10px] text-sky-200/75 mt-0.5">${hz === '120 Hz' ? 'Smoother pacing' : 'Power saving'}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        body.querySelectorAll('[data-act-gfx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.graphicsQuality = btn.dataset.actGfx;
+            arenaCanvas.classList.toggle('arena-vivid-hdr', state.graphicsQuality === 'Vivid HDR');
+            saveState();
+            renderPerformanceActivity();
+          });
+        });
+        body.querySelectorAll('[data-act-hz]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.refreshRate = btn.dataset.actHz;
+            saveState();
+            renderPerformanceActivity();
+            renderPortraitHub();
+          });
+        });
+      } else if (state.perfTab === 'Controls') {
+        body.innerHTML = `
+          <div class="liquid-glass rounded-3xl p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-white">Hyper Response Engine</div>
+                <div class="text-[10px] text-sky-300/75">Faster aim interpolation on touch input</div>
+              </div>
+              <button id="actHyperToggle" class="w-11 h-6 rounded-full p-0.5 transition ${state.hyperResponse ? 'bg-[#00A5FF]' : 'bg-slate-700'}">
+                <span class="block w-5 h-5 rounded-full bg-white transition-transform ${state.hyperResponse ? 'translate-x-5' : 'translate-x-0'}"></span>
+              </button>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-semibold text-sky-100">
+                <span>Touch Sensitivity</span>
+                <span class="font-mono text-[#00D8FF]">${state.touchSensitivity === 0 ? 'Default' : (state.touchSensitivity > 0 ? '+' + state.touchSensitivity : state.touchSensitivity)}</span>
+              </div>
+              <input id="actSensRange" type="range" min="-2" max="2" step="1" value="${state.touchSensitivity}" class="w-full accent-[#00D8FF]" />
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-xs font-semibold text-sky-100">Custom Aim Reticle</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${['Crosshair', 'Diamond', 'Dot'].map(style => `
+                  <button
+                    data-reticle-style="${style}"
+                    class="py-2 rounded-xl text-[11px] font-bold transition ${
+                      state.aimReticleStyle === style ? 'bg-[#00A5FF] text-[#041022]' : 'liquid-glass-card text-sky-200'
+                    }"
+                  >
+                    ${style}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('actHyperToggle')?.addEventListener('click', () => {
+          state.hyperResponse = !state.hyperResponse;
+          saveState();
+          renderPerformanceActivity();
+        });
+        document.getElementById('actSensRange')?.addEventListener('input', e => {
+          state.touchSensitivity = Number(e.target.value);
+          saveState();
+          renderPerformanceActivity();
+        });
+        body.querySelectorAll('[data-reticle-style]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.aimReticleStyle = btn.dataset.reticleStyle;
+            state.aimAssist = true;
+            saveState();
+            renderPerformanceActivity();
+          });
+        });
+      } else if (state.perfTab === 'Network settings') {
+        const netVal = telemetry.network.rttMs !== null ? `${telemetry.network.rttMs} ms` : 'RTT UNAVAILABLE';
+        body.innerHTML = `
+          <div class="liquid-glass rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-white">Smart dual-channel network</div>
+                <p class="text-[11px] text-sky-300/75 mt-0.5">Monitor connection stability and alert on latency spikes.</p>
+              </div>
+              <button id="actDualNetToggle" class="w-11 h-6 rounded-full p-0.5 shrink-0 transition ${state.smartDualChannel ? 'bg-[#00A5FF]' : 'bg-slate-700'}">
+                <span class="block w-5 h-5 rounded-full bg-white transition-transform ${state.smartDualChannel ? 'translate-x-5' : 'translate-x-0'}"></span>
+              </button>
+            </div>
+            <div class="p-3 rounded-2xl liquid-glass-card font-mono text-xs text-[#00D8FF]">
+              Status: ${telemetry.network.type} • ${netVal}
+            </div>
+          </div>
+        `;
+        document.getElementById('actDualNetToggle')?.addEventListener('click', () => {
+          state.smartDualChannel = !state.smartDualChannel;
+          saveState();
+          renderPerformanceActivity();
+        });
+      } else {
+        body.innerHTML = `
+          <div class="liquid-glass rounded-3xl p-4 space-y-3">
+            ${[
+              { key: 'priorityDnd', title: 'Priority Do Not Disturb', sub: 'Suppress non-essential banners while gaming.' },
+              { key: 'bulletNotifications', title: 'Bullet notifications', sub: 'Display incoming messages as translucent scrolling tickers.' },
+              { key: 'autoRejectCalls', title: 'Auto-reject incoming calls', sub: 'Decline distracting voice calls during ranked matches.' }
+            ].map(item => `
+              <div class="flex items-center justify-between py-1.5">
+                <div class="pr-2">
+                  <div class="text-xs font-bold text-white">${item.title}</div>
+                  <div class="text-[10px] text-sky-300/75">${item.sub}</div>
+                </div>
+                <button data-focus-key="${item.key}" class="w-11 h-6 rounded-full p-0.5 shrink-0 transition ${state[item.key] ? 'bg-[#00A5FF]' : 'bg-slate-700'}">
+                  <span class="block w-5 h-5 rounded-full bg-white transition-transform ${state[item.key] ? 'translate-x-5' : 'translate-x-0'}"></span>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        body.querySelectorAll('[data-focus-key]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.focusKey;
+            state[k] = !state[k];
+            updateStatusBar();
+            saveState();
+            renderPerformanceActivity();
+          });
+        });
+      }
+    }
+
+    // Android Slide-Over Drawer (15 Requested Sections)
+    const DRAWER_ITEMS = [
+      { id: 'games', icon: '🎮', label: 'Games' },
+      { id: 'performance', icon: '⚡', label: 'Performance' },
+      { id: 'fps-hud', icon: '📊', label: 'FPS / HUD' },
+      { id: 'thermal', icon: '🌡️', label: 'Thermal Guard' },
+      { id: 'ram', icon: '🛡️', label: 'Smart RAM Guard' },
+      { id: 'notes', icon: '📝', label: 'Quick Notes' },
+      { id: 'calc', icon: '🧮', label: 'Calculator' },
+      { id: 'music', icon: '🎵', label: 'Music' },
+      { id: 'timer', icon: '⏱️', label: 'Timer' },
+      { id: 'device', icon: '📱', label: 'Device Info' },
+      { id: 'quick-tools', icon: '🧰', label: 'Quick Tools' },
+      { id: 'diagnostics', icon: '🩺', label: 'Diagnostics' },
+      { id: 'analytics', icon: '📈', label: 'Analytics' },
+      { id: 'settings', icon: '⚙️', label: 'Settings' },
+      { id: 'about', icon: '💠', label: 'About NEXOS' }
+    ];
+
+    function renderAndroidDrawerMenu() {
+      const list = document.getElementById('androidDrawerMenuList');
+      list.innerHTML = DRAWER_ITEMS.map(item => `
+        <button
+          data-drawer-item="${item.id}"
+          class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-sky-100 hover:bg-[#087CFF]/20 hover:text-white transition"
+        >
+          <span>${item.icon}</span>
+          <span>${item.label}</span>
+        </button>
+      `).join('');
+
+      list.querySelectorAll('[data-drawer-item]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('androidNavDrawerBackdrop').classList.add('hidden');
+          openDrawerDestination(btn.dataset.drawerItem);
+        });
+      });
+    }
+
+    function openDrawerDestination(id) {
+      if (id === 'games') return;
+      if (id === 'performance') {
+        document.getElementById('myPerformanceActivity').classList.remove('hidden');
+        renderPerformanceActivity();
+        return;
+      }
+
+      const sec = document.getElementById('secondaryAndroidActivity');
+      const title = document.getElementById('secondaryActivityTitle');
+      const body = document.getElementById('secondaryActivityBody');
+      sec.classList.remove('hidden');
+
+      const found = DRAWER_ITEMS.find(x => x.id === id);
+      title.textContent = found ? found.label : 'NEXOS';
+
+      if (id === 'diagnostics') {
+        const checks = [
+          { name: 'Real-Time rAF Frame Pacing', status: 'PASS', detail: `${telemetry.fps} FPS (${telemetry.frameMs} ms)` },
+          { name: 'BatteryManager API', status: telemetry.battery.available ? 'PASS' : 'UNAVAILABLE', detail: telemetry.battery.available ? `${telemetry.battery.pct}%` : 'Unavailable on this device' },
+          { name: 'Network Information RTT', status: telemetry.network.rttMs !== null ? 'PASS' : 'UNAVAILABLE', detail: telemetry.network.rttMs !== null ? `${telemetry.network.rttMs} ms` : 'Unavailable on this device' },
+          { name: 'Hardware Thermal Sensors', status: 'UNAVAILABLE', detail: 'Unavailable on this device' },
+          { name: 'CPU / GPU Clock Registers', status: 'UNAVAILABLE', detail: 'Unavailable on this device' },
+          { name: 'Canvas PNG Screenshot', status: 'PASS', detail: 'Supported' },
+          { name: 'MediaRecorder WebM Capture', status: typeof MediaRecorder !== 'undefined' ? 'PASS' : 'UNAVAILABLE', detail: typeof MediaRecorder !== 'undefined' ? 'Supported' : 'Unavailable' },
+          { name: 'Web Audio Synthesizer & DSP', status: (window.AudioContext || window.webkitAudioContext) ? 'PASS' : 'UNAVAILABLE', detail: 'Supported' }
+        ];
+        body.innerHTML = checks.map(c => `
+          <div class="liquid-glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-white">${c.name}</div>
+              <div class="font-mono text-[10px] text-sky-300/75 mt-0.5">${c.detail}</div>
+            </div>
+            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full ${
+              c.status === 'PASS'
+                ? 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300'
+                : 'bg-amber-500/15 border border-amber-400/35 text-amber-300'
+            }">
+              ${c.status}
+            </span>
+          </div>
+        `).join('');
+      } else if (id === 'device') {
+        body.innerHTML = `
+          <div class="liquid-glass rounded-3xl p-4 space-y-2.5 text-xs">
+            <div class="flex justify-between py-1.5 border-b border-white/10">
+              <span class="text-sky-200">Platform</span>
+              <span class="font-mono text-white">${escapeHtml(navigator.platform || 'Android Web Runtime')}</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-white/10">
+              <span class="text-sky-200">Logical CPU Cores</span>
+              <span class="font-mono text-[#00D8FF]">${telemetry.cpuCores.value}</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-white/10">
+              <span class="text-sky-200">Viewport Resolution</span>
+              <span class="font-mono text-white">${window.innerWidth} × ${window.innerHeight}</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-white/10">
+              <span class="text-sky-200">Runtime Memory</span>
+              <span class="font-mono text-white">${telemetry.memory.summary}</span>
+            </div>
+            <div class="flex justify-between py-1.5">
+              <span class="text-sky-200">Thermal / SoC Clocks</span>
+              <span class="font-mono text-amber-300">UNAVAILABLE on this device</span>
+            </div>
+          </div>
+        `;
+      } else if (id === 'thermal' || id === 'ram') {
+        body.innerHTML = `
+          <div class="liquid-glass rounded-3xl p-4 space-y-3 text-xs">
+            <div class="font-mono text-[10px] text-[#00D8FF] uppercase">
+              ${id === 'thermal' ? 'NEXOS THERMAL GUARD' : 'NEXOS SMART RAM GUARD'}
+            </div>
+            <p class="text-sky-200/85 leading-relaxed">
+              ${id === 'thermal'
+                ? 'Thermal safety always takes priority over performance. Native SoC temperature registers are marked UNAVAILABLE on this device; NEXOS monitors frame-time pacing and battery state safely.'
+                : 'Smart RAM Guard cleans only NEXOS-owned snapshot and particle caches without fabricating fake RAM freed numbers or killing essential Android services.'}
+            </p>
+            <div class="p-3 rounded-2xl liquid-glass-card font-mono text-[11px] text-amber-300">
+              ${id === 'thermal' ? 'SoC Temperature: UNAVAILABLE on this device' : `Memory Probe: ${telemetry.memory.summary}`}
+            </div>
+          </div>
+        `;
+      } else if (id === 'settings' || id === 'about') {
+        body.innerHTML = `
+          <div class="liquid-glass rounded-3xl p-4 space-y-3 text-xs">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-bold text-white">App &amp; Game Launch Sound Effects</div>
+                <div class="text-[10px] text-sky-300/75">Web Audio crystalline chime &amp; turbo whoosh</div>
+              </div>
+              <button id="secSoundToggle" class="w-11 h-6 rounded-full p-0.5 transition ${state.soundEffects ? 'bg-[#00A5FF]' : 'bg-slate-700'}">
+                <span class="block w-5 h-5 rounded-full bg-white transition-transform ${state.soundEffects ? 'translate-x-5' : 'translate-x-0'}"></span>
+              </button>
+            </div>
+            <div class="pt-2 border-t border-white/10 text-[11px] text-sky-200/80 space-y-1">
+              <div class="font-bold text-white">NEXOS (com.nexos.app)</div>
+              <p>Local-first Android Gaming Control, Monitoring &amp; Liquid-Glass Overlay Platform. Zero AI bloat, zero fake telemetry.</p>
+            </div>
+          </div>
+        `;
+        document.getElementById('secSoundToggle')?.addEventListener('click', () => {
+          state.soundEffects = !state.soundEffects;
+          saveState();
+          openDrawerDestination(id);
+        });
+      } else if (id === 'analytics') {
+        body.innerHTML = state.installedApps.filter(a => a.isGame).map(g => `
+          <div class="liquid-glass-card rounded-2xl p-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-white">${escapeHtml(g.name)}</div>
+              <div class="font-mono text-[10px] text-sky-300/75">${escapeHtml(g.genre)}</div>
+            </div>
+            <div class="font-mono text-xs font-extrabold text-[#00D8FF]">${formatHoursMins(g.playedSeconds)}</div>
+          </div>
+        `).join('');
+      } else {
+        // Quick Notes, Calculator, Music, Timer, FPS/HUD, Quick Tools shortcut into In-Game Overlay
+        body.innerHTML = `
+          <div class="liquid-glass rounded-3xl p-4 space-y-3 text-xs">
+            <p class="text-sky-200/85 leading-relaxed">
+              This utility is integrated directly into the NEXOS In-Game Liquid-Glass Overlay and Floating Mini-Windows.
+            </p>
+            <button id="secJumpToGameBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#087CFF] to-[#00D8FF] text-[#031024] font-extrabold text-xs">
+              Launch Game &amp; Open Tool ›
+            </button>
+          </div>
+        `;
+        document.getElementById('secJumpToGameBtn')?.addEventListener('click', () => {
+          sec.classList.add('hidden');
+          launchSelectedGame();
+          if (id === 'notes') openFloatingMiniWindow('notes');
+          else if (id === 'calc' || id === 'timer') openFloatingMiniWindow('calc');
+          else if (id === 'music') openFloatingMiniWindow('media');
+          else { state.capsuleTab = 'tools'; renderDualCapsuleOverlay(); }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 6. LANDSCAPE IN-GAME DUAL-CAPSULE LIQUID-GLASS OVERLAY
+    // =========================================================================
+    function buildCyanArcGauge(label, valueText, unitText, ratio, available = true) {
+      const clamped = available ? Math.max(0.08, Math.min(1, ratio)) : 0;
+      const r = 30;
+      const cx = 38;
+      const cy = 38;
+      const startAngle = (150 * Math.PI) / 180;
+      const sweep = (240 * Math.PI) / 180;
+      const polar = ang => ({ x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang) });
+      const s = polar(startAngle);
+      const eBg = polar(startAngle + sweep);
+      const eFg = polar(startAngle + sweep * clamped);
+      const bgPath = `M ${s.x.toFixed(1)} ${s.y.toFixed(1)} A ${r} ${r} 0 1 1 ${eBg.x.toFixed(1)} ${eBg.y.toFixed(1)}`;
+      const largeArc = sweep * clamped > Math.PI ? 1 : 0;
+      const fgPath = `M ${s.x.toFixed(1)} ${s.y.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${eFg.x.toFixed(1)} ${eFg.y.toFixed(1)}`;
+
+      return `
+        <div class="relative w-[76px] h-[76px] flex flex-col items-center justify-center">
+          <svg class="absolute inset-0 w-full h-full" viewBox="0 0 76 76">
+            <path d="${bgPath}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="4.5" stroke-linecap="round" />
+            ${available ? `<path d="${fgPath}" fill="none" stroke="#00D8FF" stroke-width="4.5" stroke-linecap="round" />` : ''}
+          </svg>
+          <span class="text-[9px] text-sky-200/80 font-medium mt-0.5">${label}</span>
+          <span id="arcVal-${label.replace(/\s+/g, '')}" class="font-extrabold ${available ? 'text-base text-white' : 'text-[9px] text-amber-300 font-mono'} leading-tight">
+            ${valueText}
+          </span>
+          <span class="text-[9px] text-sky-300/75">${unitText}</span>
+        </div>
+      `;
+    }
+
+    function renderCapsulePerformanceHtml() {
+      const hasRtt = telemetry.network.rttMs !== null;
+      const netVal = hasRtt ? String(telemetry.network.rttMs) : 'UNAVAIL';
+      const netUnit = hasRtt ? 'ms' : telemetry.network.type;
+      const netRatio = hasRtt ? Math.max(0.15, Math.min(1, 1 - telemetry.network.rttMs / 250)) : 0;
+
+      const batHtml = telemetry.battery.available
+        ? `<div class="text-base font-extrabold text-white leading-tight">${telemetry.battery.pct}<span class="text-[10px] text-sky-200 ml-0.5">%</span></div>
+           <div class="w-7 h-1 rounded-full bg-[#00D8FF] mx-auto mt-1 shadow-[0_0_8px_#00D8FF]"></div>`
+        : `<div class="font-mono text-[9px] font-bold text-amber-300 leading-tight mt-0.5">UNAVAIL</div>`;
+
+      return `
+        <div class="space-y-2.5">
+          <div>
+            <div class="text-center font-mono text-[9px] tracking-[0.22em] text-[#00D8FF] uppercase mb-0.5">
+              NEXOS HYPER-ENGINE
+            </div>
+            <div class="flex items-center justify-between">
+              ${buildCyanArcGauge('Frame rate', String(telemetry.fps), 'fps', Math.min(1, telemetry.fps / 120), true)}
+              <div class="text-center px-1">
+                <div class="text-[10px] text-sky-200/80">Battery</div>
+                ${batHtml}
+              </div>
+              ${buildCyanArcGauge('Network', netVal, netUnit, netRatio, hasRtt)}
+            </div>
+          </div>
+
+          <!-- 3-Segment Mode Switcher -->
+          <div class="bg-[#061329]/85 p-1 rounded-full grid grid-cols-3 gap-1 border border-[#00D8FF]/20">
+            ${['Power-saving', 'Balanced', 'PRO'].map(mode => {
+              const active = state.powerMode === mode;
+              return `
+                <button
+                  data-cap-power="${mode}"
+                  class="py-1 px-1 rounded-full text-[10px] transition truncate ${
+                    active
+                      ? 'bg-gradient-to-r from-[#087CFF] to-[#00D8FF] text-[#031024] font-extrabold shadow-[0_0_12px_rgba(0,216,255,0.4)]'
+                      : 'text-sky-200/80 hover:text-white font-medium'
+                  } ${mode === 'PRO' ? 'italic font-black tracking-wider' : ''}"
+                >
+                  ${mode}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Graphics Quality & Refresh Rate Cards -->
+          <div class="grid grid-cols-2 gap-1.5">
+            ${['Original', 'Vivid HDR'].map(q => {
+              const active = state.graphicsQuality === q;
+              return `
+                <button
+                  data-cap-gfx="${q}"
+                  class="py-1.5 px-2 rounded-xl text-[10px] font-bold transition ${
+                    active ? 'bg-[#087CFF]/25 border border-[#00D8FF] text-[#00D8FF]' : 'liquid-glass-card text-sky-200'
+                  }"
+                >
+                  ${q}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            ${['60 Hz', '120 Hz'].map(hz => {
+              const active = state.refreshRate === hz;
+              return `
+                <button
+                  data-cap-hz="${hz}"
+                  class="py-1.5 px-2 rounded-xl text-[10px] font-bold transition ${
+                    active ? 'bg-[#087CFF]/25 border border-[#00D8FF] text-[#00D8FF]' : 'liquid-glass-card text-sky-200'
+                  }"
+                >
+                  ${hz}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Touch Response + Hyper Response -->
+          <div class="flex items-center justify-between pt-1 border-t border-white/10">
+            <span class="text-[10px] font-semibold text-white">Touch Response</span>
+            <div class="flex items-center gap-1">
+              ${['Standard', 'High'].map(tr => `
+                <button
+                  data-cap-touch="${tr}"
+                  class="px-2 py-0.5 rounded-lg text-[9px] font-bold transition ${
+                    state.touchResponse === tr ? 'bg-[#00A5FF] text-[#041022]' : 'liquid-glass-card text-sky-200'
+                  }"
+                >
+                  ${tr}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <button
+            id="capMoreSettingsShortcut"
+            class="w-full py-1.5 px-2.5 rounded-xl liquid-glass-card hover:border-[#00D8FF] flex items-center justify-between text-[10px] font-bold text-sky-100 transition"
+          >
+            <span>My gaming performance</span>
+            <span class="text-[#00D8FF]">›</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderCapsuleToolsHtml() {
+      const netTxt = telemetry.network.rttMs !== null ? `${telemetry.network.rttMs} ms` : telemetry.network.type;
+
+      const page1 = [
+        { id: 'add-nexos', label: 'Add to NEXOS', active: state.addedToNexos, icon: '★' },
+        { id: 'net-boost', label: 'Network boost', active: state.networkBoost, icon: '🌐' },
+        { id: 'wlan', label: 'WLAN', active: telemetry.network.available, icon: '📶' },
+        { id: 'bullet', label: 'Bullet notifications', active: state.bulletNotifications, icon: '💬' },
+        { id: 'sys-status', label: 'System status', active: state.systemStatusHud, icon: '📊' },
+        { id: 'cleanup', label: 'Cleanup', active: false, icon: '🧹' },
+        { id: 'capture', label: 'Game Capture', active: false, icon: '📷' },
+        { id: 'aim', label: 'Aim assist', active: state.aimAssist, icon: '🎯' },
+        { id: 'screenshot', label: 'Screenshot', active: false, icon: '✂️' }
+      ];
+
+      const page2 = [
+        { id: 'dnd', label: 'Do Not Disturb', active: state.priorityDnd, icon: '🌙' },
+        { id: 'rec', label: telemetry.isRecording ? 'Stop Rec' : 'Screen recording', active: telemetry.isRecording, icon: '🎥' },
+        { id: 'mistouch', label: 'Mistouch prevention', active: false, icon: '🔒' },
+        { id: 'voice', label: 'Voice changer', active: state.voicePreset !== 'Natural', icon: '🎙️' },
+        { id: 'callouts', label: 'Tactical Callouts', active: state.tacticalCallouts, icon: '⚡' },
+        { id: 'offscreen', label: 'Off-screen', active: false, icon: '🌑' }
+      ];
+
+      const tiles = state.toolsPage === 1 ? page1 : page2;
+
+      return `
+        <div class="space-y-2.5">
+          <!-- Top 3-Metric Bar -->
+          <div class="grid grid-cols-3 gap-1 text-center">
+            <div>
+              <div class="text-[9px] text-sky-300/75">Network</div>
+              <div id="capToolsNet" class="text-[11px] font-bold text-[#00D8FF] truncate">${netTxt}</div>
+            </div>
+            <div>
+              <div class="text-[9px] text-sky-300/75">Frame rate</div>
+              <div id="capToolsFps" class="text-[11px] font-bold text-[#00D8FF]">${telemetry.fps} fps</div>
+            </div>
+            <div title="Native SoC thermal sensor is UNAVAILABLE on this device">
+              <div class="text-[9px] text-sky-300/75">Temperature</div>
+              <div class="font-mono text-[9px] font-bold text-amber-300">UNAVAILABLE</div>
+            </div>
+          </div>
+
+          <!-- Real Interactive Brightness Slider Pill -->
+          <div class="relative w-full h-8 rounded-full bg-[#061329]/85 overflow-hidden flex items-center border border-[#00D8FF]/25">
+            <div
+              id="capBrightFill"
+              class="h-full bg-gradient-to-r from-[#087CFF] via-[#00A5FF] to-[#00D8FF] rounded-full transition-all duration-75"
+              style="width: ${state.brightnessPct}%;"
+            ></div>
+            <span class="absolute left-3 pointer-events-none text-xs text-[#041022] font-bold">☀️</span>
+            <input
+              id="capBrightSlider"
+              type="range"
+              min="30"
+              max="100"
+              value="${state.brightnessPct}"
+              aria-label="Screen Brightness"
+              class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            />
+          </div>
+
+          <!-- 3x3 Action Grid -->
+          <div class="grid grid-cols-3 gap-1.5">
+            ${tiles.map(t => `
+              <button
+                data-cap-tool="${t.id}"
+                class="${t.active ? 'nexos-tile-active' : 'nexos-tile-inactive'} rounded-xl py-2 px-1 flex flex-col items-center justify-center gap-0.5 text-center min-h-[54px]"
+              >
+                <span class="text-sm leading-none">${t.icon}</span>
+                <span class="text-[9px] font-semibold leading-tight line-clamp-2">${t.label}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Page Dots & Switcher -->
+          <div class="flex items-center justify-between pt-0.5">
+            <div class="flex items-center gap-1.5">
+              <button data-set-tools-page="1" class="w-2 h-2 rounded-full ${state.toolsPage === 1 ? 'bg-[#00D8FF]' : 'bg-white/25'}"></button>
+              <button data-set-tools-page="2" class="w-2 h-2 rounded-full ${state.toolsPage === 2 ? 'bg-[#00D8FF]' : 'bg-white/25'}"></button>
+            </div>
+            <button
+              id="cycleToolsPageBtn"
+              class="px-2.5 py-0.5 rounded-full liquid-glass-card text-[10px] font-bold text-[#00D8FF]"
+            >
+              ${state.toolsPage === 1 ? 'Page 2 ›' : '‹ Page 1'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCapsuleMeHtml() {
+      const liveSec = Math.floor((Date.now() - telemetry.sessionStartTs) / 1000);
+      const games = state.installedApps.filter(a => a.isGame);
+
+      return `
+        <div class="space-y-2.5">
+          <div class="liquid-glass-card rounded-2xl p-2.5 space-y-2">
+            <div class="text-xs font-bold text-white">Session Time Tracked</div>
+            <div class="space-y-1.5">
+              ${games.map(g => {
+                const active = g.id === state.activeGameId;
+                const sec = (g.playedSeconds || 0) + (active ? liveSec : 0);
+                return `
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-sky-100 font-semibold truncate">${escapeHtml(g.name)}</span>
+                    <span class="font-mono text-[#00D8FF] shrink-0">${formatHoursMins(sec)}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <button
+            id="capMeDiagBtn"
+            class="w-full py-2 px-3 rounded-xl liquid-glass-card hover:border-[#00D8FF] flex items-center justify-between text-[11px] font-bold text-white"
+          >
+            <span>Device &amp; API Diagnostics</span>
+            <span class="text-[#00D8FF]">›</span>
+          </button>
+
+          <button
+            id="capExitGameBtn"
+            class="w-full py-2.5 px-3 rounded-xl bg-rose-500/20 border border-rose-400/45 hover:bg-rose-500/30 text-rose-200 font-extrabold text-xs transition"
+          >
+            Exit Game &amp; Save Session
+          </button>
+        </div>
+      `;
+    }
+
+    function patchLiveOverlayMetrics() {
+      const arcFps = document.getElementById('arcVal-Framerate');
+      if (arcFps) arcFps.textContent = String(telemetry.fps);
+      const tFps = document.getElementById('capToolsFps');
+      if (tFps) tFps.textContent = `${telemetry.fps} fps`;
+      const tNet = document.getElementById('capToolsNet');
+      if (tNet) tNet.textContent = telemetry.network.rttMs !== null ? `${telemetry.network.rttMs} ms` : telemetry.network.type;
+    }
+
+    function renderDualCapsuleOverlay() {
+      const box = document.getElementById('dualCapsuleOverlay');
+      const panel = document.getElementById('capsuleRightPanel');
+
+      if (!state.overlayOpen || state.screen !== 'game') {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      } else {
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+      }
+
+      document.querySelectorAll('.capsule-nav-btn').forEach(btn => {
+        const active = btn.dataset.capsuleTab === state.capsuleTab;
+        btn.className = 'capsule-nav-btn w-full flex flex-col items-center gap-0.5 py-1 rounded-xl transition ' + (
+          active ? 'text-[#00D8FF] drop-shadow-[0_0_8px_rgba(0,216,255,0.6)]' : 'text-sky-200/65 hover:text-white'
+        );
+      });
+
+      ['notes', 'calc', 'media'].forEach(type => {
+        const dot = document.getElementById(`activeDot-${type}`);
+        if (dot) dot.classList.toggle('hidden', !telemetry.floatingWindows.some(w => w.type === type));
+      });
+
+      if (state.capsuleTab === 'performance') panel.innerHTML = renderCapsulePerformanceHtml();
+      else if (state.capsuleTab === 'tools') panel.innerHTML = renderCapsuleToolsHtml();
+      else panel.innerHTML = renderCapsuleMeHtml();
+
+      bindCapsulePanelEvents();
+    }
+
+    function bindCapsulePanelEvents() {
+      document.querySelectorAll('[data-cap-power]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.powerMode = btn.dataset.capPower;
+          saveState();
+          renderDualCapsuleOverlay();
+          showPhoneToast(`Mode: ${state.powerMode}`);
+        });
+      });
+
+      document.querySelectorAll('[data-cap-gfx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.graphicsQuality = btn.dataset.capGfx;
+          arenaCanvas.classList.toggle('arena-vivid-hdr', state.graphicsQuality === 'Vivid HDR');
+          saveState();
+          renderDualCapsuleOverlay();
+        });
+      });
+
+      document.querySelectorAll('[data-cap-hz]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.refreshRate = btn.dataset.capHz;
+          saveState();
+          renderDualCapsuleOverlay();
+        });
+      });
+
+      document.querySelectorAll('[data-cap-touch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.touchResponse = btn.dataset.capTouch;
+          saveState();
+          renderDualCapsuleOverlay();
+        });
+      });
+
+      document.getElementById('capMoreSettingsShortcut')?.addEventListener('click', () => {
+        exitGameAndSaveSession();
+        document.getElementById('myPerformanceActivity').classList.remove('hidden');
+        renderPerformanceActivity();
+      });
+
+      document.getElementById('capBrightSlider')?.addEventListener('input', e => {
+        state.brightnessPct = Number(e.target.value);
+        const fill = document.getElementById('capBrightFill');
+        if (fill) fill.style.width = `${state.brightnessPct}%`;
+        document.getElementById('screenBrightnessDimmer').style.opacity = String((100 - state.brightnessPct) / 100);
+        saveState();
+      });
+
+      document.querySelectorAll('[data-cap-tool]').forEach(btn => {
+        btn.addEventListener('click', () => executeCapsuleTool(btn.dataset.capTool));
+      });
+
+      document.querySelectorAll('[data-set-tools-page]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.toolsPage = Number(btn.dataset.setToolsPage);
+          saveState();
+          renderDualCapsuleOverlay();
+        });
+      });
+
+      document.getElementById('cycleToolsPageBtn')?.addEventListener('click', () => {
+        state.toolsPage = state.toolsPage === 1 ? 2 : 1;
+        saveState();
+        renderDualCapsuleOverlay();
+      });
+
+      document.getElementById('capMeDiagBtn')?.addEventListener('click', () => {
+        exitGameAndSaveSession();
+        openDrawerDestination('diagnostics');
+      });
+
+      document.getElementById('capExitGameBtn')?.addEventListener('click', exitGameAndSaveSession);
+    }
+
+    function executeCapsuleTool(id) {
+      if (id === 'add-nexos') {
+        state.addedToNexos = !state.addedToNexos;
+        saveState();
+        renderDualCapsuleOverlay();
+      } else if (id === 'net-boost') {
+        state.networkBoost = !state.networkBoost;
+        refreshNetworkTelemetry();
+        saveState();
+        renderDualCapsuleOverlay();
+        showPhoneToast(state.networkBoost ? 'Priority network pacing ON.' : 'Standard network pacing.');
+      } else if (id === 'wlan') {
+        refreshNetworkTelemetry();
+        showPhoneToast(`WLAN: ${telemetry.network.type}`);
+      } else if (id === 'bullet') {
+        state.bulletNotifications = !state.bulletNotifications;
+        saveState();
+        renderDualCapsuleOverlay();
+        if (state.bulletNotifications) spawnBulletAlert('Squad [Kael]: "Enemy spotted on ridge!"');
+      } else if (id === 'sys-status') {
+        state.systemStatusHud = !state.systemStatusHud;
+        saveState();
+        renderDualCapsuleOverlay();
+      } else if (id === 'cleanup') {
+        const cleaned = Math.max(0, telemetry.snapshots.length - 1);
+        if (cleaned > 0) telemetry.snapshots = telemetry.snapshots.slice(0, 1);
+        arena.sparks = [];
+        refreshMemoryTelemetry();
+        showPhoneToast(`Smart RAM Guard: Cleared ${cleaned} NEXOS cache buffer(s).`);
+      } else if (id === 'capture' || id === 'screenshot') {
+        captureRealCanvasSnapshot();
+      } else if (id === 'aim') {
+        state.aimAssist = !state.aimAssist;
+        saveState();
+        renderDualCapsuleOverlay();
+      } else if (id === 'dnd') {
+        state.priorityDnd = !state.priorityDnd;
+        updateStatusBar();
+        saveState();
+        renderDualCapsuleOverlay();
+        showPhoneToast(state.priorityDnd ? 'Priority DND enabled.' : 'Priority DND disabled.');
+      } else if (id === 'rec') {
+        toggleRealCanvasRecording();
+      } else if (id === 'mistouch') {
+        document.getElementById('mistouchUnlockRange').value = '0';
+        document.getElementById('mistouchShieldOverlay').classList.remove('hidden');
+      } else if (id === 'voice') {
+        openVoiceDspPopover();
+      } else if (id === 'callouts') {
+        state.tacticalCallouts = !state.tacticalCallouts;
+        saveState();
+        renderDualCapsuleOverlay();
+      } else if (id === 'offscreen') {
+        document.getElementById('oledOffScreenCurtain').classList.remove('hidden');
+      }
+    }
+
+    function captureRealCanvasSnapshot() {
+      try {
+        playShutterSound();
+        const flash = document.getElementById('cameraShutterFlash');
+        flash.classList.remove('shutter-active');
+        void flash.offsetWidth;
+        flash.classList.add('shutter-active');
+
+        const url = arenaCanvas.toDataURL('image/png');
+        telemetry.snapshots.unshift({ url, ts: Date.now() });
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `nexos-capture-${Date.now()}.png`;
+        a.click();
+        showPhoneToast('Real canvas PNG snapshot saved.');
+      } catch (e) {
+        showPhoneToast(`Snapshot unavailable: ${e.message}`);
+      }
+    }
+
+    function toggleRealCanvasRecording() {
+      if (telemetry.isRecording) {
+        telemetry.isRecording = false;
+        if (telemetry.mediaRecorder && telemetry.mediaRecorder.state !== 'inactive') {
+          try { telemetry.mediaRecorder.stop(); } catch {}
+        }
+        document.getElementById('recordingStatusChip').classList.add('hidden');
+        document.getElementById('recordingStatusChip').classList.remove('inline-flex');
+        renderDualCapsuleOverlay();
+        showPhoneToast('WebM recording saved.');
+        return;
+      }
+
+      if (typeof arenaCanvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+        showPhoneToast('MediaRecorder UNAVAILABLE on this device.');
+        return;
+      }
+
+      try {
+        const stream = arenaCanvas.captureStream(30);
+        const rec = new MediaRecorder(stream);
+        telemetry.recChunks = [];
+        rec.ondataavailable = e => { if (e.data && e.data.size > 0) telemetry.recChunks.push(e.data); };
+        rec.onstop = () => {
+          if (telemetry.recChunks.length > 0) {
+            const blob = new Blob(telemetry.recChunks, { type: rec.mimeType || 'video/webm' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `nexos-video-${Date.now()}.webm`;
+            a.click();
+          }
+        };
+        rec.start(400);
+        telemetry.mediaRecorder = rec;
+        telemetry.isRecording = true;
+        telemetry.recStartTs = Date.now();
+        document.getElementById('recordingStatusChip').classList.remove('hidden');
+        document.getElementById('recordingStatusChip').classList.add('inline-flex');
+        renderDualCapsuleOverlay();
+        showPhoneToast('Recording live gameplay...');
+      } catch (e) {
+        showPhoneToast(`Recording failed: ${e.message}`);
+      }
+    }
+
+    const BULLET_MSGS = [
+      'Squad [Kael]: "Flanking left sector now!"',
+      'NEXOS Guard: Frame pacing stable • Liquid Glass active',
+      'Comms [Vex]: "Supply drop inbound at Bravo."'
+    ];
+    let bulletCursor = 0;
+
+    function spawnBulletAlert(text = null) {
+      if (!state.bulletNotifications) {
+        showPhoneToast('Enable Bullet notifications in Tools first.');
+        return;
+      }
+      const layer = document.getElementById('bulletAlertsLayer');
+      const pill = document.createElement('div');
+      pill.className = 'bullet-alert-banner self-end whitespace-nowrap px-3.5 py-1 rounded-full liquid-glass-pill text-[11px] font-medium text-sky-50';
+      pill.textContent = text || BULLET_MSGS[bulletCursor++ % BULLET_MSGS.length];
+      layer.appendChild(pill);
+      setTimeout(() => pill.remove(), 6500);
+    }
+
+    function openVoiceDspPopover() {
+      const pop = document.getElementById('voiceDspPopover');
+      pop.classList.remove('hidden');
+      pop.querySelectorAll('.voice-preset-opt').forEach(btn => {
+        const p = btn.dataset.voicePreset;
+        const active = state.voicePreset === p;
+        btn.textContent = p;
+        btn.className = 'voice-preset-opt py-2 px-2.5 rounded-xl text-[11px] font-bold text-left transition ' + (
+          active ? 'bg-gradient-to-r from-[#087CFF] to-[#00D8FF] text-[#031024]' : 'liquid-glass-card text-sky-100 hover:border-[#00D8FF]'
+        );
+      });
+    }
+
+    // =========================================================================
+    // 7. RESIZABLE TABLET-STYLE LIQUID-GLASS FLOATING WINDOWS
+    // =========================================================================
+    function openFloatingMiniWindow(type) {
+      const existing = telemetry.floatingWindows.find(w => w.type === type);
+      if (existing) {
+        existing.zIndex = ++telemetry.topZ;
+        renderFloatingWindows();
+        renderDualCapsuleOverlay();
+        return;
+      }
+
+      const body = document.getElementById('phoneViewportBody');
+      const maxW = Math.max(220, body.clientWidth - 40);
+      const maxH = Math.max(190, body.clientHeight - 36);
+
+      const w = Math.min(255, maxW);
+      const h = Math.min(245, maxH);
+      const offset = telemetry.floatingWindows.length * 18;
+
+      telemetry.floatingWindows.push({
+        id: 'mw-' + type,
+        type,
+        x: Math.max(12, Math.min(body.clientWidth - w - 58, 355 + offset)),
+        y: Math.max(26, Math.min(body.clientHeight - h - 14, 34 + offset)),
+        w,
+        h,
+        zIndex: ++telemetry.topZ
+      });
+
+      renderFloatingWindows();
+      renderDualCapsuleOverlay();
+    }
+
+    function renderFloatingWindows() {
+      const layer = document.getElementById('floatingMiniWindowsLayer');
+      const quickPills = document.getElementById('floatingWindowQuickPills');
+      const body = document.getElementById('phoneViewportBody');
+
+      if (state.screen === 'game' && telemetry.floatingWindows.length > 0) {
+        quickPills.classList.remove('hidden');
+        quickPills.classList.add('flex');
+      } else {
+        quickPills.classList.add('hidden');
+        quickPills.classList.remove('flex');
+      }
+
+      if (state.screen !== 'game' || telemetry.floatingWindows.length === 0) {
+        layer.innerHTML = '';
+        return;
+      }
+
+      layer.innerHTML = telemetry.floatingWindows.map(win => {
+        win.w = Math.max(200, Math.min(win.w, body.clientWidth - 24));
+        win.h = Math.max(175, Math.min(win.h, body.clientHeight - 28));
+        win.x = Math.max(10, Math.min(win.x, body.clientWidth - win.w - 10));
+        win.y = Math.max(24, Math.min(win.y, body.clientHeight - win.h - 10));
+
+        return `
+          <div
+            data-mw-id="${win.id}"
+            style="left:${win.x}px; top:${win.y}px; width:${win.w}px; height:${win.h}px; z-index:${win.zIndex};"
+            class="tablet-liquid-window pointer-events-auto absolute flex flex-col justify-between overflow-hidden"
+          >
+            <!-- Top ••• Drag Handle Bar -->
+            <div data-mw-drag="${win.id}" class="h-6 px-3 flex items-center justify-between cursor-move touch-none shrink-0">
+              <span class="w-4"></span>
+              <div class="flex items-center gap-1">
+                <span class="w-1 h-1 rounded-full bg-[#00D8FF]"></span>
+                <span class="w-1 h-1 rounded-full bg-[#00D8FF]"></span>
+                <span class="w-1 h-1 rounded-full bg-[#00D8FF]"></span>
+              </div>
+              <button data-mw-close="${win.id}" class="text-[10px] text-sky-200 hover:text-white px-1">✕</button>
+            </div>
+
+            <!-- Window Body -->
+            <div class="flex-1 px-3 py-1 overflow-y-auto flex flex-col justify-between text-xs">
+              ${renderMiniWindowContent(win)}
+            </div>
+
+            <!-- Bottom Home Pill Indicator -->
+            <div class="h-4 flex items-center justify-center shrink-0">
+              <button data-mw-min="${win.id}" class="w-16 h-1 rounded-full bg-white/55 hover:bg-[#00D8FF] transition"></button>
+            </div>
+
+            <!-- White Bottom-Left & Bottom-Right Corner Resize Brackets -->
+            <div data-mw-res-bl="${win.id}" class="corner-bracket-bl"></div>
+            <div data-mw-res-br="${win.id}" class="corner-bracket-br"></div>
+          </div>
+        `;
+      }).join('');
+
+      bindMiniWindowEvents();
+    }
+
+    function renderMiniWindowContent(win) {
+      if (win.type === 'notes') {
+        return `
+          <div class="flex-1 flex flex-col space-y-1.5">
+            <div class="font-mono text-[9px] text-[#00D8FF] uppercase">NEXOS Quick Notes</div>
+            <textarea
+              id="mwNotesTextarea"
+              class="w-full flex-1 p-2 rounded-xl bg-[#061329]/85 border border-[#00D8FF]/25 text-[11px] text-sky-100 focus:outline-none focus:border-[#00D8FF]"
+            >${escapeHtml(state.quickNotes)}</textarea>
+          </div>
+        `;
+      }
+
+      if (win.type === 'calc') {
+        const keys = ['7','8','9','/','4','5','6','*','1','2','3','-','C','0','=','+'];
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between font-mono text-[9px] text-[#00D8FF]">
+              <span>CALCULATOR &amp; TIMER</span>
+              <span>${formatMinSec(telemetry.timerSec)}</span>
+            </div>
+            <div class="p-1.5 rounded-lg bg-[#040D1D] border border-[#00D8FF]/25 font-mono text-right text-xs font-bold text-[#00D8FF] truncate">
+              ${escapeHtml(state.calcBuffer || '0')}
+            </div>
+            <div class="grid grid-cols-4 gap-1">
+              ${keys.map(k => `
+                <button data-mw-calc="${k}" class="py-1 rounded-md liquid-glass-card hover:border-[#00D8FF] font-mono text-[10px] font-bold text-white">
+                  ${k}
+                </button>
+              `).join('')}
+            </div>
+            <div class="flex gap-1">
+              <button id="mwTimerStartBtn" class="flex-1 py-1 rounded-lg bg-[#00A5FF] text-[#041022] font-bold text-[9px]">
+                ${telemetry.timerActive ? '⏸ Pause' : '▶ 5m Timer'}
+              </button>
+              <button id="mwTimerResetBtn" class="px-2 py-1 rounded-lg liquid-glass-card text-[9px] text-sky-200">Reset</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex-1 flex flex-col justify-center space-y-2 text-center">
+          <div class="p-2.5 rounded-2xl liquid-glass-card space-y-1.5">
+            <div class="font-mono text-[9px] text-[#00D8FF] uppercase">Media &amp; Music Deck</div>
+            <div class="text-xs font-bold text-white">${telemetry.musicPlaying ? 'NEXOS Spatial Synth' : 'No Active Media Session'}</div>
+            <div class="flex gap-1.5 pt-1">
+              <button id="mwMusicPlayBtn" class="flex-1 py-1.5 rounded-xl bg-gradient-to-r from-[#087CFF] to-[#00D8FF] text-[#031024] font-extrabold text-[10px]">
+                ${telemetry.musicPlaying ? '⏹ Stop' : '▶ Play Synth'}
+              </button>
+              <button id="mwMusicMuteBtn" class="px-2.5 py-1.5 rounded-xl liquid-glass-card text-[10px] font-bold text-sky-100">
+                ${state.audioMuted ? 'Unmute' : 'Mute'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function safeEvalCalc(expr) {
+      const clean = String(expr || '').replace(/[^0-9+\-*/.()]/g, '');
+      if (!clean) return '0';
+      try {
+        const res = Function(`"use strict"; return (${clean});`)();
+        return Number.isFinite(res) ? String(+res.toFixed(6)) : 'Error';
+      } catch {
+        return 'Error';
+      }
+    }
+
+    function bindMiniWindowEvents() {
+      const box = document.getElementById('phoneViewportBody');
+
+      document.querySelectorAll('.tablet-liquid-window').forEach(el => {
+        el.addEventListener('pointerdown', () => {
+          const w = telemetry.floatingWindows.find(x => x.id === el.dataset.mwId);
+          if (w && w.zIndex < telemetry.topZ) {
+            w.zIndex = ++telemetry.topZ;
+            el.style.zIndex = String(w.zIndex);
+          }
+        });
+      });
+
+      document.querySelectorAll('[data-mw-drag]').forEach(bar => {
+        let dragging = false, ox = 0, oy = 0;
+        bar.addEventListener('pointerdown', e => {
+          if (e.target.closest('button')) return;
+          const w = telemetry.floatingWindows.find(x => x.id === bar.dataset.mwDrag);
+          if (!w) return;
+          dragging = true;
+          ox = e.clientX - w.x;
+          oy = e.clientY - w.y;
+          bar.setPointerCapture(e.pointerId);
+        });
+        bar.addEventListener('pointermove', e => {
+          if (!dragging) return;
+          const w = telemetry.floatingWindows.find(x => x.id === bar.dataset.mwDrag);
+          if (!w) return;
+          w.x = Math.max(10, Math.min(e.clientX - ox, box.clientWidth - w.w - 10));
+          w.y = Math.max(24, Math.min(e.clientY - oy, box.clientHeight - w.h - 10));
+          const card = bar.closest('.tablet-liquid-window');
+          if (card) { card.style.left = `${w.x}px`; card.style.top = `${w.y}px`; }
+        });
+        bar.addEventListener('pointerup', e => { if (dragging) { dragging = false; bar.releasePointerCapture(e.pointerId); } });
+      });
+
+      document.querySelectorAll('[data-mw-res-br]').forEach(h => {
+        let res = false, sx = 0, sy = 0, sw = 0, sh = 0;
+        h.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          const w = telemetry.floatingWindows.find(x => x.id === h.dataset.mwResBr);
+          if (!w) return;
+          res = true; sx = e.clientX; sy = e.clientY; sw = w.w; sh = w.h;
+          h.setPointerCapture(e.pointerId);
+        });
+        h.addEventListener('pointermove', e => {
+          if (!res) return;
+          const w = telemetry.floatingWindows.find(x => x.id === h.dataset.mwResBr);
+          if (!w) return;
+          w.w = Math.max(200, Math.min(sw + (e.clientX - sx), box.clientWidth - w.x - 10));
+          w.h = Math.max(175, Math.min(sh + (e.clientY - sy), box.clientHeight - w.y - 10));
+          const card = h.closest('.tablet-liquid-window');
+          if (card) { card.style.width = `${w.w}px`; card.style.height = `${w.h}px`; }
+        });
+        h.addEventListener('pointerup', e => { if (res) { res = false; h.releasePointerCapture(e.pointerId); } });
+      });
+
+      document.querySelectorAll('[data-mw-res-bl]').forEach(h => {
+        let res = false, sx = 0, sy = 0, sw = 0, sh = 0, sl = 0;
+        h.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          const w = telemetry.floatingWindows.find(x => x.id === h.dataset.mwResBl);
+          if (!w) return;
+          res = true; sx = e.clientX; sy = e.clientY; sw = w.w; sh = w.h; sl = w.x;
+          h.setPointerCapture(e.pointerId);
+        });
+        h.addEventListener('pointermove', e => {
+          if (!res) return;
+          const w = telemetry.floatingWindows.find(x => x.id === h.dataset.mwResBl);
+          if (!w) return;
+          const dx = e.clientX - sx;
+          const nw = Math.max(200, Math.min(sw - dx, sl + sw - 10));
+          w.x = sl + (sw - nw);
+          w.w = nw;
+          w.h = Math.max(175, Math.min(sh + (e.clientY - sy), box.clientHeight - w.y - 10));
+          const card = h.closest('.tablet-liquid-window');
+          if (card) { card.style.left = `${w.x}px`; card.style.width = `${w.w}px`; card.style.height = `${w.h}px`; }
+        });
+        h.addEventListener('pointerup', e => { if (res) { res = false; h.releasePointerCapture(e.pointerId); } });
+      });
+
+      document.querySelectorAll('[data-mw-close], [data-mw-min]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.mwClose || btn.dataset.mwMin;
+          telemetry.floatingWindows = telemetry.floatingWindows.filter(x => x.id !== id);
+          renderFloatingWindows();
+          renderDualCapsuleOverlay();
+        });
+      });
+
+      document.getElementById('mwNotesTextarea')?.addEventListener('input', e => {
+        state.quickNotes = e.target.value;
+        saveState();
+      });
+
+      document.querySelectorAll('[data-mw-calc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.mwCalc;
+          if (k === 'C') state.calcBuffer = '';
+          else if (k === '=') state.calcBuffer = safeEvalCalc(state.calcBuffer);
+          else state.calcBuffer = (state.calcBuffer + k).slice(0, 18);
+          saveState();
+          renderFloatingWindows();
+        });
+      });
+
+      document.getElementById('mwTimerStartBtn')?.addEventListener('click', () => {
+        telemetry.timerActive = !telemetry.timerActive;
+        renderFloatingWindows();
+      });
+      document.getElementById('mwTimerResetBtn')?.addEventListener('click', () => {
+        telemetry.timerActive = false;
+        telemetry.timerSec = 300;
+        renderFloatingWindows();
+      });
+
+      document.getElementById('mwMusicPlayBtn')?.addEventListener('click', toggleMusicSynth);
+      document.getElementById('mwMusicMuteBtn')?.addEventListener('click', () => {
+        state.audioMuted = !state.audioMuted;
+        if (state.audioMuted && telemetry.musicPlaying) toggleMusicSynth();
+        saveState();
+        updateQuickAudioPill();
+        renderFloatingWindows();
+      });
+    }
+
+    // =========================================================================
+    // 8. ANDROID CHASSIS ROTATION, LAUNCH SEQUENCES & NAVIGATION LIFECYCLE
+    // =========================================================================
+    function applyChassisOrientation(orient) {
+      state.orientation = orient;
+      const chassis = document.getElementById('androidPhoneChassis');
+      chassis.classList.toggle('portrait', orient === 'portrait');
+      chassis.classList.toggle('landscape', orient === 'landscape');
+      setTimeout(() => {
+        syncArenaCanvasResolution();
+        renderFloatingWindows();
+      }, 560);
+    }
+
+    let bootTimers = [];
+    function playNexosAppBootAnimation() {
+      bootTimers.forEach(t => clearTimeout(t));
+      bootTimers = [];
+
+      const ov = document.getElementById('appBootOverlay');
+      const fill = document.getElementById('bootBarFill');
+      const lbl = document.getElementById('bootStatusLabel');
+      ov.classList.remove('hidden', 'opacity-0');
+      fill.style.width = '25%';
+      lbl.textContent = 'ASSEMBLING LIQUID GLASS CORE...';
+      playCrystallineBootChime();
+
+      bootTimers.push(setTimeout(() => {
+        fill.style.width = '78%';
+        lbl.textContent = 'INITIALIZING REAL-TIME TELEMETRY...';
+      }, 450));
+
+      bootTimers.push(setTimeout(() => {
+        fill.style.width = '100%';
+        lbl.textContent = 'NEXOS GAMES READY';
+      }, 880));
+
+      bootTimers.push(setTimeout(() => {
+        ov.classList.add('opacity-0');
+        setTimeout(() => ov.classList.add('hidden'), 300);
+      }, 1250));
+    }
+
+    let turbineTimer = null;
+    function launchSelectedGame() {
+      const game = getSelectedGame();
+      telemetry.sessionStartTs = Date.now();
+      state.screen = 'game';
+      saveState();
+
+      applyChassisOrientation('landscape');
+      playTurboWhooshAndLockIn();
+      resetArena();
+      renderCurrentScreen();
+
+      // Rotating 3-blade turbine emblem
+      clearTimeout(turbineTimer);
+      const turbOv = document.getElementById('gameLaunchTurbineOverlay');
+      const rotor = document.getElementById('turbineRotorSvg');
+      document.getElementById('turbineGameName').textContent = game.name;
+      document.getElementById('turbineProfileMeta').textContent = `${state.powerMode} • ${state.refreshRate} • Session Started`;
+
+      turbOv.classList.remove('hidden', 'opacity-0');
+      rotor.classList.remove('turbine-spin-anim');
+      void rotor.offsetWidth;
+      rotor.classList.add('turbine-spin-anim');
+
+      turbineTimer = setTimeout(() => {
+        turbOv.classList.add('opacity-0');
+        setTimeout(() => turbOv.classList.add('hidden'), 300);
+      }, 850);
+
+      // Sliding "NEXOS — Unrivaled Performance" Liquid-Glass Banner Toast
+      const bannerSlot = document.getElementById('gameLaunchBannerSlot');
+      bannerSlot.innerHTML = `
+        <div class="launch-toast-anim px-3.5 py-1.5 rounded-full liquid-glass-pill flex items-center gap-2 whitespace-nowrap">
+          <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-[#087CFF] to-[#00D8FF] flex items-center justify-center text-[#031024] font-black text-[9px]">N</span>
+          <span class="text-[11px] font-extrabold text-white">NEXOS</span>
+          <span class="text-sky-300/60">•</span>
+          <span class="text-[11px] font-semibold text-[#00D8FF]">Unrivaled Performance</span>
+        </div>
+      `;
+    }
+
+    function exitGameAndSaveSession() {
+      const game = getSelectedGame();
+      const elapsed = Math.floor((Date.now() - telemetry.sessionStartTs) / 1000);
+      if (game && elapsed > 0) game.playedSeconds = (game.playedSeconds || 0) + elapsed;
+
+      if (telemetry.isRecording) toggleRealCanvasRecording();
+      state.screen = 'hub';
+      saveState();
+      applyChassisOrientation('portrait');
+      renderCurrentScreen();
+      showPhoneToast(`Session saved (+${Math.max(1, Math.round(elapsed / 60))} min).`);
+    }
+
+    function renderCurrentScreen() {
+      document.getElementById('androidHomeScreen').classList.toggle('hidden', state.screen !== 'launcher');
+      document.getElementById('nexosPortraitHub').classList.toggle('hidden', state.screen !== 'hub');
+      document.getElementById('landscapeInGameView').classList.toggle('hidden', state.screen !== 'game');
+
+      if (state.screen === 'hub') {
+        renderPortraitHub();
+      } else if (state.screen === 'game') {
+        syncArenaCanvasResolution();
+        renderDualCapsuleOverlay();
+        renderFloatingWindows();
+      }
+    }
+
+    function updateStatusBar() {
+      const now = new Date();
+      document.getElementById('androidClockText').textContent =
+        `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      document.getElementById('statusDndBadge').classList.toggle('hidden', !state.priorityDnd);
+      document.getElementById('statusNetLabel').textContent = telemetry.network.available ? '5G' : 'OFF';
+      document.getElementById('statusBatteryText').textContent = telemetry.battery.available
+        ? `${telemetry.battery.pct}%`
+        : 'N/A';
+    }
+
+    function updateQuickAudioPill() {
+      const lbl = document.getElementById('pillAudioLabel');
+      const ico = document.getElementById('pillAudioIcon');
+      if (lbl) lbl.textContent = state.audioMuted ? 'Muted' : 'Audio';
+      if (ico) ico.classList.toggle('text-rose-400', state.audioMuted);
+    }
+
+    function formatHoursMins(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`;
+    }
+
+    function formatMinSec(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showPhoneToast(msg) {
+      const box = document.getElementById('phoneToastBanner');
+      document.getElementById('phoneToastText').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(showPhoneToast._t);
+      showPhoneToast._t = setTimeout(() => box.classList.add('hidden'), 2400);
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS WIRING
+    // =========================================================================
+    // Studio Controls Outside Chassis
+    document.getElementById('studioOrientationBtn').addEventListener('click', () => {
+      applyChassisOrientation(state.orientation === 'portrait' ? 'landscape' : 'portrait');
+    });
+    document.getElementById('studioReplayBootBtn').addEventListener('click', playNexosAppBootAnimation);
+
+    // Android Bottom Home Gesture Navigation Pill
+    document.getElementById('androidHomeGesturePill').addEventListener('click', () => {
+      if (state.screen === 'game') {
+        const game = getSelectedGame();
+        const elapsed = Math.floor((Date.now() - telemetry.sessionStartTs) / 1000);
+        if (game && elapsed > 0) game.playedSeconds = (game.playedSeconds || 0) + elapsed;
+      }
+      document.getElementById('myPerformanceActivity').classList.add('hidden');
+      document.getElementById('secondaryAndroidActivity').classList.add('hidden');
+      document.getElementById('androidNavDrawerBackdrop').classList.add('hidden');
+      state.screen = 'launcher';
+      saveState();
+      applyChassisOrientation('portrait');
+      renderCurrentScreen();
+    });
+
+    // Android Launcher Icons
+    document.getElementById('launchNexosAppIconBtn').addEventListener('click', () => {
+      state.screen = 'hub';
+      saveState();
+      applyChassisOrientation('portrait');
+      renderCurrentScreen();
+      playNexosAppBootAnimation();
+    });
+    document.getElementById('dockNexosBtn').addEventListener('click', () => {
+      state.screen = 'hub';
+      saveState();
+      applyChassisOrientation('portrait');
+      renderCurrentScreen();
+      playNexosAppBootAnimation();
+    });
+    document.querySelectorAll('[data-launcher-direct-game]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeGameId = btn.dataset.launcherDirectGame;
+        saveState();
+        launchSelectedGame();
+      });
+    });
+    document.getElementById('dockPhoneToastBtn').addEventListener('click', () => showPhoneToast('Android Phone Dialer'));
+    document.getElementById('dockMsgToastBtn').addEventListener('click', () => showPhoneToast('Android Messages'));
+    document.getElementById('dockSettingsToastBtn').addEventListener('click', () => showPhoneToast('Android System Settings'));
+
+    // Portrait Hub Controls
+    document.getElementById('openAndroidDrawerBtn').addEventListener('click', () => {
+      document.getElementById('androidNavDrawerBackdrop').classList.remove('hidden');
+    });
+    document.getElementById('closeAndroidDrawerBtn').addEventListener('click', () => {
+      document.getElementById('androidNavDrawerBackdrop').classList.add('hidden');
+    });
+    document.getElementById('hubDiagnosticsQuickBtn').addEventListener('click', () => openDrawerDestination('diagnostics'));
+
+    document.getElementById('openPerfActivityBtn').addEventListener('click', () => {
+      document.getElementById('myPerformanceActivity').classList.remove('hidden');
+      renderPerformanceActivity();
+    });
+    document.getElementById('hubHeroMoreMenuBtn').addEventListener('click', () => {
+      document.getElementById('myPerformanceActivity').classList.remove('hidden');
+      renderPerformanceActivity();
+    });
+    document.getElementById('closePerfActivityBtn').addEventListener('click', () => {
+      document.getElementById('myPerformanceActivity').classList.add('hidden');
+    });
+    document.getElementById('closeSecondaryActivityBtn').addEventListener('click', () => {
+      document.getElementById('secondaryAndroidActivity').classList.add('hidden');
+    });
+
+    document.getElementById('closeAddGamesModalBtn').addEventListener('click', () => {
+      document.getElementById('addGamesModal').classList.add('hidden');
+      renderPortraitHub();
+    });
+    document.getElementById('saveSelectedGamesBtn').addEventListener('click', () => {
+      document.getElementById('addGamesModal').classList.add('hidden');
+      renderPortraitHub();
+      showPhoneToast('NEXOS game library updated.');
+    });
+
+    document.getElementById('hubLaunchButton').addEventListener('click', launchSelectedGame);
+
+    // Interactive 3D Cube Tilt in Portrait Hub
+    (function wireInteractiveCubeTilt() {
+      const stage = document.getElementById('interactiveCubeStage');
+      const cube = document.getElementById('tiltingCubeWrapper');
+      stage.addEventListener('pointermove', e => {
+        const rect = stage.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        cube.style.transform = `perspective(520px) rotateY(${(nx * 18).toFixed(1)}deg) rotateX(${(-ny * 18).toFixed(1)}deg)`;
+      });
+      stage.addEventListener('pointerleave', () => {
+        cube.style.transform = 'perspective(520px) rotateY(0deg) rotateX(0deg)';
+      });
+    })();
+
+    // Landscape In-Game Overlay Controls
+    document.getElementById('inGameFpsBadge').addEventListener('click', () => {
+      state.overlayOpen = !state.overlayOpen;
+      saveState();
+      renderDualCapsuleOverlay();
+    });
+    document.getElementById('toggleOverlayTopBtn').addEventListener('click', () => {
+      state.overlayOpen = !state.overlayOpen;
+      saveState();
+      renderDualCapsuleOverlay();
+    });
+    document.getElementById('leftEdgeHandleBtn').addEventListener('click', () => {
+      state.overlayOpen = !state.overlayOpen;
+      saveState();
+      renderDualCapsuleOverlay();
+    });
+
+    document.querySelectorAll('.capsule-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.capsuleTab = btn.dataset.capsuleTab;
+        saveState();
+        renderDualCapsuleOverlay();
+      });
+    });
+
+    document.querySelectorAll('[data-launch-mini-app]').forEach(btn => {
+      btn.addEventListener('click', () => openFloatingMiniWindow(btn.dataset.launchMiniApp));
+    });
+
+    document.getElementById('pillPushAlertBtn').addEventListener('click', () => spawnBulletAlert());
+    document.getElementById('pillAudioMuteBtn').addEventListener('click', () => {
+      state.audioMuted = !state.audioMuted;
+      if (state.audioMuted && telemetry.musicPlaying) toggleMusicSynth();
+      saveState();
+      updateQuickAudioPill();
+      renderDualCapsuleOverlay();
+      renderFloatingWindows();
+    });
+
+    document.getElementById('mistouchUnlockRange').addEventListener('input', e => {
+      if (Number(e.target.value) >= 92) {
+        document.getElementById('mistouchShieldOverlay').classList.add('hidden');
+        showPhoneToast('Screen unlocked.');
+      }
+    });
+
+    document.getElementById('oledOffScreenCurtain').addEventListener('click', () => {
+      document.getElementById('oledOffScreenCurtain').classList.add('hidden');
+      showPhoneToast('Display woken.');
+    });
+
+    document.getElementById('closeVoiceDspBtn').addEventListener('click', () => {
+      document.getElementById('voiceDspPopover').classList.add('hidden');
+    });
+    document.querySelectorAll('.voice-preset-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.voicePreset = btn.dataset.voicePreset;
+        saveState();
+        openVoiceDspPopover();
+        renderDualCapsuleOverlay();
+        playVoicePresetSample();
+      });
+    });
+    document.getElementById('previewVoiceDspBtn').addEventListener('click', playVoicePresetSample);
+
+    // 1-Second Clock, Recording & Countdown Tick
+    setInterval(() => {
+      updateStatusBar();
+      if (telemetry.isRecording) {
+        const sec = Math.floor((Date.now() - telemetry.recStartTs) / 1000);
+        const el = document.getElementById('recordingClockText');
+        if (el) el.textContent = formatMinSec(sec);
+      }
+      if (telemetry.timerActive && telemetry.timerSec > 0) {
+        telemetry.timerSec -= 1;
+        if (telemetry.timerSec === 0) {
+          telemetry.timerActive = false;
+          spawnBulletAlert('NEXOS Timer: 5-minute countdown finished!');
+        }
+        renderFloatingWindows();
+      }
+    }, 1000);
+
+    window.addEventListener('resize', () => {
+      syncArenaCanvasResolution();
+      renderFloatingWindows();
+    });
+
+    // =========================================================================
+    // 10. BOOTSTRAP NEXOS ANDROID APP
+    // =========================================================================
+    (async function bootNexosAndroidApp() {
+      await initRealDeviceProbes();
+      renderAndroidDrawerMenu();
+      updateStatusBar();
+      updateQuickAudioPill();
+      document.getElementById('screenBrightnessDimmer').style.opacity = String((100 - state.brightnessPct) / 100);
+      arenaCanvas.classList.toggle('arena-vivid-hdr', state.graphicsQuality === 'Vivid HDR');
+
+      // Start on Portrait Hub and play the OLED App Launch Animation
+      state.screen = 'hub';
+      applyChassisOrientation('portrait');
+      renderCurrentScreen();
+      playNexosAppBootAnimation();
+      requestAnimationFrame(runArenaAnimationLoop);
+    })();
+  </script>
+</body>
+</html>
