@@ -1,4 +1,4 @@
-name: NEXOS Android Source Validation
+name: NEXOS Android Build
 
 on:
   push:
@@ -8,22 +8,40 @@ on:
   workflow_dispatch:
 
 jobs:
-  validate:
+  build:
     runs-on: ubuntu-latest
+    env:
+      UPDATE_MANIFEST_URL: https://raw.githubusercontent.com/aarti221/gamespace/nexos-2.0.0-beta.18-ref/docs/update-release/beta.json
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate Android project structure
-        run: |
-          echo "Checking Android source files..."
-          ls app/src/main/java/com/nexos/app/ 2>/dev/null || echo "No Android Java source found"
-          ls app/build.gradle.kts 2>/dev/null || echo "No build.gradle.kts found"
-          echo "Project validation complete"
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-      - name: Show project info
-        run: |
-          echo "Repository: gg_mc"
-          echo "Branch: main"
-          echo "Total tracked files: $(git ls-files | wc -l)"
-          echo "Latest commit: $(git log --oneline -1)"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Clean
+        run: gradle clean
+
+      - name: Build debug APK
+        run: gradle assembleDebug -PupdateManifestUrl="$UPDATE_MANIFEST_URL"
+
+      - name: Build release APK
+        run: gradle assembleRelease -PupdateManifestUrl="$UPDATE_MANIFEST_URL"
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: gg_mc-debug
+          path: app/build/outputs/apk/debug/*.apk
+
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: gg_mc-release
+          path: app/build/outputs/apk/release/*.apk
