@@ -21,21 +21,5 @@ android {
         // Update manifest URL baked into the APK
         buildConfigField("String", "UPDATE_MANIFEST_URL", ""$UPDATE_MANIFEST_URL"")
     }
-
-    compose {
-        kotlinCompilerExtensionVersion = "1.5.1"
-    }
-
-    // Signing config - using the JKS file from ~/.antigem/keys/
-    signingConfigs {
-        create("release") {
-            storeFile = file("${System.getProperty("user.home")}/.antigem/keys/nexos-release.jks")
-            storePassword = ""
-            keyAlias = "nexos"
-            keyPassword = ""
-        }
-    }
-    release {
-        signingConfig = signingConfigs.getByName("release")
-    }
 }
+
